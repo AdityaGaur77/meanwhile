@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- Manual test page: fakes an AI site and the chrome.* API so the bubble can be checked without loading the extension. -->
+<html><head><meta charset="utf-8"><title>Wait Cards harness</title></head>
+<body style="font-family:system-ui;padding:20px">
+<button id="go">AI starts thinking</button> <button id="end">AI finishes</button>
+<div id="chat"></div>
+<script>
+  const mem = {}; const listeners = [];
+  window.chrome = {
+    runtime: { id: 'test', sendMessage: async m => { console.log('msg', m.type); }, openOptionsPage() {} },
+    storage: {
+      onChanged: { addListener: f => listeners.push(f) },
+      local: {
+        get: async keys => { const o = {}; for (const k of (keys || Object.keys(mem))) if (k in mem) o[k] = structuredClone(mem[k]); return o; },
+        set: async obj => { const ch = {}; for (const k in obj) { ch[k] = { oldValue: mem[k], newValue: obj[k] }; mem[k] = structuredClone(obj[k]); } listeners.forEach(f => f(ch, 'local')); },
+        remove: async k => { delete mem[k]; },
+      },
+    },
+  };
+</script>
+<script src="../srs.js"></script>
+<script src="../store.js"></script>
+<script src="../scores.js"></script>
+<script src="../sites.js"></script>
+<script>
+  SITES.unshift({ id: 'test', host: /.*/, stop: ['#stop'], answer: '.answer' });
+  (async () => {
+    await Store.init();
+    const f1 = await (await fetch('fixtures/racing_f1.json')).json();
+    const nfl = await (await fetch('fixtures/football_nfl.json')).json();
+    const games = [...Scores.normalize('f1', f1), ...Scores.normalize('nfl', nfl)].map(g => ({ ...g, start: Date.now() - 3600e3 }));
+    await Store.set({ scores: { updated: Date.now(), games, errors: [] }, settings: { ...(await Store.get('settings')).settings, leagues: ['f1', 'nfl'] } });
+  })();
+  document.getElementById('go').onclick = () => { const b = document.createElement('button'); b.id = 'stop'; b.textContent = 'Stop'; document.body.append(b); };
+  document.getElementById('end').onclick = () => { document.getElementById('stop')?.remove(); document.getElementById('chat').insertAdjacentHTML('beforeend', '<p class="answer">Mitochondria make ATP.</p>'); };
+</script>
+<script src="../content.js"></script>
+</body></html>

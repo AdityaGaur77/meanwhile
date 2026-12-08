@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  :root { --ink: #1d1f23; --soft: #6a707a; --line: #d9dce1; --bg: #fff; --panel: #f3f4f6; }
+  @media (prefers-color-scheme: dark) { :root { --ink: #eceef1; --soft: #9aa1ab; --line: #3a3e45; --bg: #202226; --panel: #2a2d33; } }
+  body { margin: 0; width: 300px; background: var(--bg); color: var(--ink); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { padding: 14px; }
+  .nums { display: flex; gap: 8px; }
+  .num { flex: 1; background: var(--panel); border-radius: 10px; padding: 10px; }
+  .num b { display: block; font-size: 22px; } .num span { color: var(--soft); font-size: 12px; }
+  h3 { font-size: 12px; color: var(--soft); font-weight: 500; margin: 14px 0 6px; }
+  .game { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .game .t, .game .d { color: var(--soft); font-size: 12px; } .live { color: #c2261b !important; font-weight: 600; }
+  .empty { color: var(--soft); font-size: 13px; }
+  label { display: block; margin-top: 12px; }
+  button { width: 100%; margin-top: 12px; font: inherit; border: 1px solid var(--ink); background: var(--ink); color: var(--bg); border-radius: 8px; padding: 8px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nums">
+    <div class="num"><b id="due">0</b><span>cards due</span></div>
+    <div class="num"><b id="today">0</b><span>done today</span></div>
+    <div class="num"><b id="streak">0</b><span>day streak</span></div>
+  </div>
+  <h3>Your games</h3>
+  <div id="games"></div>
+  <label><input type="checkbox" id="paused"> Pause Wait Cards</label>
+  <button id="manage">Manage cards and teams</button>
+</div>
+<script src="srs.js"></script>
+<script src="store.js"></script>
+<script src="scores.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

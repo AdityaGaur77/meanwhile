@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wait Cards</title>
+<style>
+  :root { --ink: #1d1f23; --soft: #6a707a; --line: #d9dce1; --bg: #fff; --panel: #f6f7f9; --accent: #2f6fed; }
+  @media (prefers-color-scheme: dark) { :root { --ink: #eceef1; --soft: #9aa1ab; --line: #3a3e45; --bg: #17181b; --panel: #202226; } }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 80px; }
+  h1 { font-size: 24px; margin: 0 0 4px; } h2 { font-size: 17px; margin: 0 0 12px; }
+  .sub { color: var(--soft); margin: 0 0 28px; }
+  section { border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 18px; }
+  .note { color: var(--soft); font-size: 13px; }
+  .msg { font-size: 13px; margin-top: 8px; min-height: 1em; } .msg.err { color: #c2261b; }
+  button { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  button.main { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  input[type=text], input[type=password], select, textarea { font: inherit; font-size: 14px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+  textarea { width: 100%; box-sizing: border-box; min-height: 120px; resize: vertical; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+  .deck { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .deck .name { flex: 1; } .deck .n { color: var(--soft); font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+  td, th { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--soft); font-weight: 500; font-size: 12.5px; }
+  .preview label { display: flex; gap: 8px; padding: 4px 0; } .preview .a { color: var(--soft); }
+  .leagues label, .providers label { display: block; padding: 3px 0; }
+  .teams { max-height: 220px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; margin: 6px 0 12px; columns: 2; }
+  .teams label { display: block; font-size: 13.5px; break-inside: avoid; }
+  .pro { background: var(--panel); }
+  details { margin-top: 10px; } summary { color: var(--soft); font-size: 13px; cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Wait Cards</h1>
+  <p class="sub">A flashcard shows up while ChatGPT, Claude or Gemini is writing. Set up your cards and teams here.</p>
+
+  <section id="make">
+    <h2>Add cards</h2>
+    <p class="note">Paste anything: a Quizlet or Anki export, "question, answer" lines, or your class notes for the AI.</p>
+    <textarea id="text" placeholder="mitosis&#9;cell division&#10;Q: Capital of Japan?&#10;A: Tokyo"></textarea>
+    <div class="row">
+      Save to <select id="target"></select>
+      <button id="import">Import as cards</button>
+      <button id="ai" class="main">Make cards with AI</button>
+      <button id="copy">Copy prompt for my own chat</button>
+    </div>
+    <div class="msg" id="makeMsg"></div>
+    <div class="preview" id="preview"></div>
+  </section>
+
+  <section>
+    <h2>Decks</h2>
+    <div id="decks"></div>
+    <div class="row"><input type="text" id="deckName" placeholder="New deck name"><button id="addDeck">Add deck</button></div>
+    <div class="msg" id="deckMsg"></div>
+    <div id="editor"></div>
+  </section>
+
+  <section>
+    <h2>Sports Corner</h2>
+    <label><input type="checkbox" id="showScores"> Show live scores for my teams while I wait</label>
+    <div class="leagues" id="leagues"></div>
+    <div class="msg" id="sportMsg"></div>
+    <div id="teamPickers"></div>
+  </section>
+
+  <section>
+    <h2>AI for making cards</h2>
+    <div class="providers" id="providers"></div>
+    <div id="keyRow" class="row" hidden>
+      <input type="password" id="key" placeholder="API key" size="36">
+      <input type="text" id="model" placeholder="Model" size="18">
+    </div>
+    <p class="note" id="providerNote"></p>
+    <button id="saveAi">Save</button>
+    <div class="msg" id="aiMsg"></div>
+  </section>
+
+  <section>
+    <h2>Bubble</h2>
+    <label><input type="checkbox" id="paused"> Pause Wait Cards</label><br>
+    <label><input type="checkbox" id="stay"> Keep the card open after the AI finishes</label>
+  </section>
+
+  <section class="pro">
+    <h2>Wait Cards Pro</h2>
+    <p id="proStatus"></p>
+    <p class="note">Free: 3 decks, F1 plus one more league, import and copy-prompt. Pro: unlimited decks, all leagues and teams, AI card maker with your own AI.</p>
+    <details><summary>Developer</summary>
+      <label><input type="checkbox" id="devPro"> Turn on Pro for testing</label>
+    </details>
+  </section>
+</main>
+<script src="srs.js"></script>
+<script src="importers.js"></script>
+<script src="store.js"></script>
+<script src="scores.js"></script>
+<script src="ai.js"></script>
+<script src="options.js"></script>
+</body>
+</html>
