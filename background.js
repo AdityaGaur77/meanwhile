@@ -8,7 +8,8 @@ function refreshScores(force = false) {
   return (inFlight ||= doRefresh(force).finally(() => { inFlight = null; }));
 }
 async function doRefresh(force) {
-  const { settings, scores, pro } = await Store.get('settings', 'scores', 'pro');
+  const { settings, scores } = await Store.get('settings', 'scores');
+  const pro = await Store.isPro();
   if (!settings.showScores || !settings.leagues.length) return;
   if (!force && Date.now() - scores.updated < 55 * 1000) return;
   const fresh = await Scores.fetchAll(settings);

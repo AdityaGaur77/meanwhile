@@ -107,8 +107,10 @@ const Store = (() => {
     return { day: typeof s.day === 'string' ? s.day : '', reviewedToday: num(s.reviewedToday), streak: num(s.streak), best: num(s.best), waitMs: num(s.waitMs), history };
   }
 
-  // shortcut: Pro is a stored flag. Swap for ExtensionPay's user.paid check before store release.
-  const isPro = async () => (await get('pro')).pro === true;
+  // Pro is locked ("coming soon") until payments work. The stored flag is ignored on purpose.
+  // shortcut: always false; replace with ExtensionPay's user.paid check when payments are set up.
+  const PRO_READY = false;
+  const isPro = async () => PRO_READY && (await get('pro')).pro === true;
 
   return { FREE, DEFAULTS, get, set, init, activeCards, examSoon, isHard, isPaused, face, validBackup, cleanStats, saveReview, addWait, isPro };
 })();

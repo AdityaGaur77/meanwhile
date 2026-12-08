@@ -32,7 +32,7 @@ hard-card list, reminders, themes, backup, and no account.
 
 Works on ChatGPT, Claude, Gemini, Perplexity, Microsoft Copilot, DeepSeek, Grok and Le Chat.
 
-Free: 3 decks, F1 plus one league, all study features. Pro: unlimited decks, all leagues, AI card maker,
+Free: 3 decks, F1 plus one league, all study features. Pro (coming soon): unlimited decks, all leagues, AI card maker,
 score alerts, extra themes, 30-day stats.
 
 **Permission reasons (for the review form):**

@@ -49,7 +49,7 @@ function download(name, text, type = 'text/plain') {
 }
 async function canAddDeck(msgId) {
   if (state.decks.length < Store.FREE.decks || (await Store.isPro())) return true;
-  say(msgId, `Free has ${Store.FREE.decks} decks. Pro has unlimited decks.`, true);
+  say(msgId, `Free has ${Store.FREE.decks} decks. Unlimited decks come with Pro (coming soon).`, true);
   return false;
 }
 
@@ -228,7 +228,7 @@ $('ai').onclick = async () => {
   const text = $('text').value.trim();
   if (!text) return say('makeMsg', 'Paste your notes first.', true);
   if (state.settings.provider === 'copy') return say('makeMsg', 'Pick an AI under "AI for making cards" first, or use "Copy prompt for my own chat".', true);
-  if (!(await Store.isPro())) return say('makeMsg', 'The AI card maker is part of Pro. "Copy prompt for my own chat" is free.', true);
+  if (!(await Store.isPro())) return say('makeMsg', 'The AI card maker comes with Pro (coming soon). "Copy prompt for my own chat" is free now.', true);
   say('makeMsg', 'Making cards…');
   $('ai').disabled = true;
   try { showPreview(await AI.makeCards(text, state.settings), AI.PROVIDERS[state.settings.provider].name); }
@@ -258,7 +258,7 @@ async function renderLeagues() {
       const others = state.settings.leagues.filter(x => x !== 'f1' && x !== k).length;
       if (on && k !== 'f1' && others >= Store.FREE.extraLeagues && !pro) {
         e.target.checked = false;
-        return say('sportMsg', 'Free has F1 plus one more league. Pro has all of them.', true);
+        return say('sportMsg', 'Free has F1 plus one more league. All leagues come with Pro (coming soon).', true);
       }
       say('sportMsg', '');
       await patchSettings({ leagues: on ? [...new Set([...state.settings.leagues, k])] : state.settings.leagues.filter(x => x !== k) });
@@ -352,7 +352,7 @@ bindSetting('corner', 'corner', el => el.value);
 $('unsnooze').onclick = () => patchSettings({ pausedUntil: 0 }).then(renderBubble);
 $('theme').onchange = async e => {
   if (['chalk', 'court', 'night'].includes(e.target.value) && !(await Store.isPro())) {
-    e.target.value = state.settings.theme; return say('bubbleMsg', 'That theme is part of Pro.', true);
+    e.target.value = state.settings.theme; return say('bubbleMsg', 'That theme comes with Pro (coming soon).', true);
   }
   say('bubbleMsg', ''); patchSettings({ theme: e.target.value });
 };
@@ -360,7 +360,7 @@ const saveRemind = () => patchSettings({ remind: { on: $('remindOn').checked, ho
 $('remindOn').onchange = saveRemind; $('remindHour').onchange = saveRemind;
 $('remindHour').replaceChildren(...Array.from({ length: 24 }, (_, i) => h('option', { value: i, textContent: new Date(2000, 0, 1, i).toLocaleTimeString([], { hour: 'numeric' }) })));
 async function setAlert(key, on) {
-  if (on && !(await Store.isPro())) { renderBubble(); return say('sportMsg', 'Score alerts are part of Pro.', true); }
+  if (on && !(await Store.isPro())) { renderBubble(); return say('sportMsg', 'Score alerts come with Pro (coming soon).', true); }
   patchSettings({ alerts: { ...state.settings.alerts, [key]: on } });
 }
 $('alertsOn').onchange = e => setAlert('on', e.target.checked);
@@ -408,9 +408,7 @@ $('restore').onchange = async e => {
 };
 
 function renderPro() {
-  $('proStatus').textContent = state.pro ? 'Pro is on.' : 'You are on the free plan.';
-  $('devPro').checked = state.pro;
+  $('proStatus').textContent = 'Pro is coming soon. Everything on the free plan works now.';
 }
-$('devPro').onchange = async e => { state.pro = e.target.checked; await Store.set({ pro: state.pro }); renderPro(); renderLeagues(); renderStats(); };
 
 load().then(takePending);

@@ -58,7 +58,7 @@ a flashcard pops up in the corner. **Sports Corner** shows live scores for your 
 run `python -m http.server 8765` here and open `http://127.0.0.1:8765/test/harness.html`.
 
 ## Before the Chrome Web Store
-- Replace the `isPro()` stored flag with ExtensionPay (needs an adult's Stripe account) and remove the
-  Developer "Turn on Pro" switch in `options.html`.
+- Pro is locked as "coming soon" (`PRO_READY = false` in `store.js`). To sell it: set up ExtensionPay
+  (needs an adult's Stripe account), make `isPro()` use its paid check, and remove "coming soon" from the texts.
 - Check the selectors in `sites.js` on every site while signed in. Perplexity, Copilot, DeepSeek, Grok and
   Le Chat are not checked yet.
