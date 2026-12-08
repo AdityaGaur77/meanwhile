@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Wait Cards",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Turn AI wait time into study time. A flashcard (and your teams' live scores) while ChatGPT, Claude, Gemini and more think.",
   "minimum_chrome_version": "116",
   "permissions": [
@@ -33,6 +33,8 @@
         "https://www.perplexity.ai/*",
         "https://perplexity.ai/*",
         "https://copilot.microsoft.com/*",
+        "https://www.copilot.com/*",
+        "https://copilot.com/*",
         "https://chat.deepseek.com/*",
         "https://grok.com/*",
         "https://chat.mistral.ai/*"

@@ -1,4 +1,4 @@
-// How to tell each AI site is "thinking". These sites change their HTML often:
+﻿// How to tell each AI site is "thinking". These sites change their HTML often:
 // when a card stops showing on one site, fix its selectors here and nowhere else.
 const SITES = [
   {
@@ -17,14 +17,14 @@ const SITES = [
     stop: ['button[aria-label*="Stop response" i]', 'button.send-button.stop', 'mat-icon[fonticon="stop"]'],
     answer: 'model-response message-content, model-response',
   },
-  // Below: not yet checked on the live sites. They use the common "Stop" button label.
+  // Below: checked by hand on Dec 7 2026 (card shows). Copilot needs a recheck on copilot.com.
   {
     id: 'perplexity', name: 'Perplexity', host: /(^|\.)perplexity\.ai$/,
     stop: ['button[aria-label*="Stop" i]', 'button[data-testid*="stop" i]'],
     answer: '.prose',
   },
   {
-    id: 'copilot', name: 'Microsoft Copilot', host: /^copilot\.microsoft\.com$/,
+    id: 'copilot', name: 'Microsoft Copilot', host: /^copilot\.microsoft\.com$|(^|\.)copilot\.com$/, // moved to copilot.com in 2026
     stop: ['button[aria-label*="Stop" i]', 'button[data-testid*="stop" i]'],
     answer: '[data-content="ai-message"], [class*="ai-message"]',
   },
@@ -45,3 +45,4 @@ const SITES = [
   },
 ];
 for (const s of SITES) s.name ||= { chatgpt: 'ChatGPT', claude: 'Claude', gemini: 'Gemini' }[s.id];
+
