@@ -91,3 +91,41 @@ test('scores: one broken league does not break the others', async () => {
   assert.equal(r.games.length, 1);
   assert.equal(r.errors.length, 1);
 });
+
+test('srs: typed answers match loosely', () => {
+  assert.ok(SRS.matches('Mitochondria', 'mitochondria'));
+  assert.ok(SRS.matches('the mitochondria!', 'Mitochondria'));
+  assert.ok(SRS.matches('cafe', 'Café'));
+  assert.ok(SRS.matches('cell division process', 'Cell division into two process'));
+  assert.ok(!SRS.matches('', 'x'));
+  assert.ok(!SRS.matches('ribosome', 'mitochondria'));
+});
+
+test('srs: summarize history over days', () => {
+  const now = new Date(2026, 11, 7, 12).getTime();
+  const h = { [SRS.dayKey(now)]: { n: 10, right: 8 }, [SRS.dayKey(now - 864e5)]: { n: 10, right: 6 }, '2020-01-01': { n: 99, right: 0 } };
+  assert.deepEqual(SRS.summarize(h, 7, now), { n: 20, right: 14, pct: 70, active: 2 });
+});
+
+test('store: reverse decks flip display, backups are checked', () => {
+  const Store = (global.SRS = SRS, require('../store.js'));
+  const decks = [{ on: true, reverse: true, cards: [{ id: '1', q: 'Q', a: 'A' }] }, { on: false, cards: [{ id: '2', q: 'x', a: 'y' }] }];
+  const [c] = Store.activeCards(decks, () => 0);
+  assert.deepEqual(Store.face(c), { q: 'A', a: 'Q' });
+  assert.equal(Store.activeCards(decks, () => 0.9)[0].flipped, undefined);
+  assert.ok(Store.validBackup({ decks: [{ name: 'd', cards: [{ q: 'a', a: 'b' }] }] }));
+  assert.ok(!Store.validBackup({ decks: [{ name: 'd', cards: [{ q: 1 }] }] }));
+  assert.ok(!Store.validBackup(null));
+});
+
+test('scores: alerts for start, score and final only when on', () => {
+  const t = (state, hs, as) => ({ league: 'nfl', leagueName: 'NFL', id: '9', state, start: 0, detail: 'Q1', home: { id: '26', abbr: 'SEA', name: 'Seattle', score: hs }, away: { id: '6', abbr: 'DAL', name: 'Dallas', score: as } });
+  const s = { leagues: ['nfl', 'f1'], teams: {}, alerts: { on: true, starts: true, scores: true, finals: true } };
+  assert.match(Scores.diff([t('pre', '0', '0')], [t('in', '0', '0')], s)[0].title, /started/);
+  assert.match(Scores.diff([t('in', '0', '0')], [t('in', '7', '0')], s)[0].title, /score/);
+  assert.match(Scores.diff([t('in', '7', '0')], [t('post', '7', '0')], s)[0].title, /final/);
+  assert.equal(Scores.diff([t('pre', '0', '0')], [t('in', '0', '0')], { ...s, alerts: { on: false } }).length, 0);
+  assert.equal(Scores.diff([], [t('in', '0', '0')], s).length, 0, 'no alert the first time');
+  const f = (session, state) => ({ league: 'f1', id: '1', name: 'Abu Dhabi GP', session, state, detail: session, top: [], start: 0 });
+  assert.match(Scores.diff([f('FP3', 'post')], [f('Qual', 'in')], s)[0].title, /started/);
+});

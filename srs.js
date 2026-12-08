@@ -21,6 +21,30 @@ const SRS = (() => {
 
   const dueCount = (cards, now = Date.now()) => cards.filter(c => c.due <= now).length;
 
-  return { newCard, review, nextCard, dueCount, BOX_WAIT };
+  // Typed-answer check: ignores case, punctuation, extra spaces and a leading "a/an/the".
+  const norm = s => String(s).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/^\s*(a|an|the)\s+/, '').replace(/\s+/g, ' ').trim();
+  function matches(typed, answer) {
+    const t = norm(typed), a = norm(answer);
+    if (!t) return false;
+    if (t === a) return true;
+    // Long answers: accept when every typed word is in the answer and it covers most of it.
+    const aw = a.split(' '), tw = t.split(' ');
+    return aw.length > 2 && tw.every(w => aw.includes(w)) && tw.length >= Math.ceil(aw.length * 0.6);
+  }
+
+  // Local-date key like 2026-12-07, for the stats history.
+  const dayKey = (ts = Date.now()) => { const d = new Date(ts); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
+  function summarize(history = {}, days = 7, now = Date.now()) {
+    let n = 0, right = 0, active = 0;
+    for (let i = 0; i < days; i++) {
+      const h = history[dayKey(now - i * DAY)];
+      if (h) { n += h.n; right += h.right; if (h.n) active++; }
+    }
+    return { n, right, pct: n ? Math.round((right / n) * 100) : 0, active };
+  }
+
+  return { newCard, review, nextCard, dueCount, matches, dayKey, summarize, BOX_WAIT };
 })();
 if (typeof module !== 'undefined') module.exports = SRS;

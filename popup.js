@@ -4,7 +4,10 @@ const $ = id => document.getElementById(id);
   const { decks, settings, stats, scores } = await Store.get('decks', 'settings', 'stats', 'scores');
   const today = new Date().toDateString(), yesterday = new Date(Date.now() - 864e5).toDateString();
   $('due').textContent = SRS.dueCount(Store.activeCards(decks));
-  $('today').textContent = stats.day === today ? stats.reviewedToday : 0;
+  const done = stats.day === today ? stats.reviewedToday : 0;
+  $('today').textContent = settings.dailyGoal ? `${done}/${settings.dailyGoal}` : done;
+  const w = SRS.summarize(stats.history, 7);
+  $('week').textContent = w.n ? `Last 7 days: ${w.n} cards, ${w.pct}% right.` : '';
   $('streak').textContent = stats.day === today || stats.day === yesterday ? stats.streak : 0;
   $('paused').checked = settings.paused;
 
@@ -18,8 +21,9 @@ const $ = id => document.getElementById(id);
     row.children[0].textContent = l.title;
     row.children[1].textContent = g.state === 'in' ? 'LIVE' : '';
     if (g.state === 'in') row.children[1].classList.add('live');
-    row.children[2].textContent = l.line;
-    row.children[3].textContent = l.detail;
+    const hide = settings.spoilerSafe && g.state !== 'pre';
+    row.children[2].textContent = hide ? 'Score hidden (spoiler-safe)' : l.line;
+    row.children[3].textContent = hide ? '' : l.detail;
     $('games').appendChild(row);
   }
   chrome.runtime.sendMessage({ type: 'refreshScores' }).catch(() => {});
@@ -29,4 +33,5 @@ $('paused').onchange = async e => {
   const { settings } = await Store.get('settings');
   await Store.set({ settings: { ...settings, paused: e.target.checked } });
 };
+$('studyBtn').onclick = () => chrome.runtime.sendMessage({ type: 'openStudy' });
 $('manage').onclick = () => chrome.runtime.openOptionsPage();

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Study · Wait Cards</title>
+<style>
+  :root { --ink: #1d1f23; --soft: #6a707a; --line: #d9dce1; --bg: #fff; --card: #f6f7f9; --ok: #1a7f45; --bad: #c2261b; }
+  @media (prefers-color-scheme: dark) { :root { --ink: #eceef1; --soft: #9aa1ab; --line: #3a3e45; --bg: #17181b; --card: #202226; --ok: #4cc38a; --bad: #ff7a6e; } }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 620px; margin: 0 auto; padding: 40px 20px; }
+  header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 20px; }
+  h1 { font-size: 20px; margin: 0; } .left { color: var(--soft); font-size: 14px; } select { margin-left: auto; font: inherit; font-size: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 32px 28px; min-height: 160px; cursor: pointer; }
+  .q { font-size: 22px; font-weight: 600; white-space: pre-wrap; } .a { margin-top: 18px; padding-top: 18px; border-top: 1px dashed var(--line); font-size: 18px; white-space: pre-wrap; }
+  .typed { margin-top: 12px; } .typed.ok { color: var(--ok); } .typed.no { color: var(--bad); }
+  form { display: flex; gap: 8px; margin-top: 14px; } form input { flex: 1; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
+  .btns { display: flex; gap: 10px; margin-top: 14px; }
+  button { flex: 1; font: inherit; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; padding: 10px; cursor: pointer; }
+  button.got { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .keys { color: var(--soft); font-size: 13px; margin-top: 16px; }
+  .done { text-align: center; padding: 40px 0; } .done b { font-size: 28px; display: block; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Study</h1><span class="left" id="left"></span><select id="deck" aria-label="Deck"></select></header>
+  <div id="study">
+    <div class="card" id="card" tabindex="0" role="button" aria-label="Flip card">
+      <div class="q" id="q"></div><div class="typed" id="typed" hidden></div><div class="a" id="a" hidden></div>
+    </div>
+    <form id="type" hidden><input id="answer" placeholder="Type your answer, press Enter" autocomplete="off" aria-label="Your answer"><button style="flex:0 0 auto">Check</button></form>
+    <div class="btns" id="grade" hidden><button id="again">Again (1)</button><button id="got" class="got">Got it (2)</button></div>
+    <p class="keys">Space flips the card. 1 = Again, 2 = Got it.</p>
+  </div>
+  <div class="done" id="done" hidden><b id="doneTitle"></b><p id="doneText"></p></div>
+</main>
+<script src="srs.js"></script>
+<script src="store.js"></script>
+<script src="study.js"></script>
+</body>
+</html>

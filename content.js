@@ -3,54 +3,69 @@
   const site = SITES.find(s => s.host.test(location.hostname));
   if (!site) return;
 
-  let thinking = false, shown = false, hovering = false, hideTimer = 0, current = null, cards = [];
+  let thinking = false, shown = false, hovering = false, hideTimer = 0, current = null, cards = [], settings = null;
+  const revealed = new Set(); // spoiler-safe: games the user tapped to see
   const alive = () => { try { return !!chrome.runtime?.id; } catch { return false; } };
 
   const isThinking = () => site.stop.some(sel => { try { return !!document.querySelector(sel); } catch { return false; } });
 
   // ---- bubble UI (Shadow DOM so the site's CSS cannot touch it) ----
   const host = document.createElement('div');
-  host.style.cssText = 'position:fixed;right:20px;bottom:110px;z-index:2147483646;';
   const root = host.attachShadow({ mode: 'closed' });
   root.innerHTML = `
   <style>
     :host { all: initial; }
-    .wc { width: 300px; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1d1f23;
-      background: #fff; border: 1px solid #d9dce1; border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.14);
+    .wc { --bg:#fff; --ink:#1d1f23; --soft:#6a707a; --line:#d9dce1; --panel:#f3f4f6; --card:#f8f8fa; --btn:#1d1f23; --btnInk:#fff; --ok:#1a7f45; --bad:#c2261b;
+      width: 300px; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink);
+      background: var(--bg); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.14);
       overflow: hidden; opacity: 0; transform: translateY(8px); transition: opacity .18s, transform .18s; }
+    .wc.dark { --bg:#202226; --ink:#eceef1; --soft:#9aa1ab; --line:#3a3e45; --panel:#2a2d33; --card:#2a2d33; --btn:#eceef1; --btnInk:#1d1f23; --ok:#4cc38a; --bad:#ff7a6e; }
+    .wc.chalk { --bg:#1f3a2e; --ink:#f1efe6; --soft:#b9c7bd; --line:#35574a; --panel:#284a3b; --card:#284a3b; --btn:#f1efe6; --btnInk:#1f3a2e; --ok:#9be0b4; --bad:#ffb4a8; }
+    .wc.court { --bg:#fff7ed; --ink:#3b2412; --soft:#8a6a52; --line:#f0d6bd; --panel:#fde8d4; --card:#fdeedd; --btn:#c2410c; --btnInk:#fff; --ok:#15803d; --bad:#b91c1c; }
+    .wc.night { --bg:#0f1a33; --ink:#e7ecf7; --soft:#93a1bf; --line:#233457; --panel:#17264a; --card:#17264a; --btn:#7aa2ff; --btnInk:#0f1a33; --ok:#6ee7a8; --bad:#ff8f8f; }
     .wc.on { opacity: 1; transform: none; }
-    .top { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px 0; font-size: 12px; color: #6a707a; }
-    .x { border: 0; background: none; font-size: 18px; line-height: 1; color: #6a707a; cursor: pointer; padding: 2px 4px; }
+    .top { display: flex; align-items: center; gap: 8px; padding: 8px 12px 0; font-size: 12px; color: var(--soft); }
+    .top .goal { margin-left: auto; }
+    .x { border: 0; background: none; font-size: 18px; line-height: 1; color: var(--soft); cursor: pointer; padding: 2px 4px; }
     .scores { padding: 6px 12px 0; display: grid; gap: 4px; }
-    .row { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-size: 12.5px; padding: 6px 8px; background: #f3f4f6; border-radius: 8px; }
-    .row b { font-weight: 600; } .row .d { color: #6a707a; font-size: 11.5px; text-align: right; }
-    .row .t { color: #6a707a; font-size: 11.5px; } .live { color: #c2261b; font-weight: 600; }
-    .card { margin: 8px 12px; padding: 14px; min-height: 64px; border-radius: 10px; background: #f8f8fa; cursor: pointer; outline: none; }
-    .card:focus-visible { box-shadow: 0 0 0 2px #2f6fed; }
-    .q { font-weight: 600; } .a { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #cfd3d9; }
-    .hint { margin-top: 6px; font-size: 11.5px; color: #8a9099; }
+    .row { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-size: 12.5px; padding: 6px 8px; background: var(--panel); border-radius: 8px; }
+    .row b { font-weight: 600; } .row .d { color: var(--soft); font-size: 11.5px; text-align: right; }
+    .row .t { color: var(--soft); font-size: 11.5px; } .live { color: var(--bad) !important; font-weight: 600; }
+    .row.hidden b { cursor: pointer; color: var(--soft); font-weight: 500; }
+    .card { margin: 8px 12px; padding: 14px; min-height: 64px; border-radius: 10px; background: var(--card); cursor: pointer; outline: none; }
+    .card:focus-visible, input:focus-visible, button:focus-visible { box-shadow: 0 0 0 2px #2f6fed; outline: none; }
+    .q { font-weight: 600; white-space: pre-wrap; } .a { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); white-space: pre-wrap; }
+    .hint { margin-top: 6px; font-size: 11.5px; color: var(--soft); }
+    .typed { margin-top: 6px; font-size: 12.5px; } .typed.ok { color: var(--ok); } .typed.no { color: var(--bad); }
+    .type { display: flex; gap: 6px; padding: 0 12px 8px; }
+    .type input { flex: 1; min-width: 0; font: inherit; font-size: 13.5px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
     .grade { display: flex; gap: 8px; padding: 0 12px 12px; }
-    .grade button, .make { flex: 1; border: 1px solid #d9dce1; background: #fff; border-radius: 8px; padding: 7px; font: inherit; cursor: pointer; }
-    .grade .got { background: #1d1f23; color: #fff; border-color: #1d1f23; }
+    button.b { flex: 1; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 7px; font: inherit; cursor: pointer; }
+    .grade .got { background: var(--btn); color: var(--btnInk); border-color: var(--btn); }
     .make { display: block; width: calc(100% - 24px); margin: 0 12px 12px; font-size: 12.5px; }
+    .skip { border: 0; background: none; color: var(--soft); font: inherit; font-size: 12px; cursor: pointer; padding: 0; }
     [hidden] { display: none !important; }
-    @media (prefers-color-scheme: dark) {
-      .wc { background: #202226; color: #eceef1; border-color: #3a3e45; }
-      .card, .row { background: #2a2d33; } .grade button, .make { background: #2a2d33; color: #eceef1; border-color: #3a3e45; }
-      .grade .got { background: #eceef1; color: #1d1f23; } .a { border-color: #4a4f57; }
-    }
   </style>
   <div class="wc" role="dialog" aria-label="Wait Cards">
-    <div class="top"><span class="tag">While you wait</span><button class="x" aria-label="Close">×</button></div>
+    <div class="top"><span>While you wait</span><button class="skip" title="Show another card">Skip</button><span class="goal"></span><button class="x" aria-label="Close">×</button></div>
     <div class="scores"></div>
     <div class="card" tabindex="0" role="button" aria-label="Flip card">
-      <div class="q"></div><div class="a" hidden></div><div class="hint">Click to flip</div>
+      <div class="q"></div><div class="typed" hidden></div><div class="a" hidden></div><div class="hint">Click to flip</div>
     </div>
-    <div class="grade" hidden><button class="again">Again</button><button class="got">Got it</button></div>
-    <button class="make" hidden>Make cards from this answer</button>
+    <form class="type" hidden><input placeholder="Type your answer, press Enter" aria-label="Your answer" autocomplete="off"><button class="b" style="flex:0 0 auto">Check</button></form>
+    <div class="grade" hidden><button class="b again">Again</button><button class="b got">Got it</button></div>
+    <button class="b make" hidden>Make cards from this answer</button>
   </div>`;
   const $ = s => root.querySelector(s);
   const wc = $('.wc');
+
+  function place() {
+    const c = settings?.corner || 'br';
+    host.style.cssText = `position:fixed;z-index:2147483646;${c[0] === 't' ? 'top:72px' : 'bottom:110px'};${c[1] === 'l' ? 'left:20px' : 'right:20px'};`;
+    const t = settings?.theme || 'auto';
+    const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+    wc.className = 'wc' + (dark ? ' dark' : '') + (['chalk', 'court', 'night'].includes(t) ? ' ' + t : '') + (shown ? ' on' : '');
+  }
 
   function show() {
     if (!host.isConnected) document.documentElement.appendChild(host);
@@ -70,46 +85,68 @@
   function renderCard() {
     $('.card').hidden = !current;
     $('.grade').hidden = true;
+    $('.typed').hidden = true;
+    $('.skip').hidden = cards.length < 2;
+    const typing = !!(current && settings?.typeAnswer);
+    $('.type').hidden = !typing;
+    $('.type input').value = '';
     if (!current) return;
-    $('.q').textContent = current.q;
-    $('.a').textContent = current.a;
+    const f = Store.face(current);
+    $('.q').textContent = f.q;
+    $('.a').textContent = f.a;
     $('.a').hidden = true;
-    $('.hint').hidden = false;
+    $('.hint').hidden = typing;
   }
   function flip() {
     if (!current || !$('.a').hidden) return;
-    $('.a').hidden = false; $('.hint').hidden = true; $('.grade').hidden = false;
+    $('.a').hidden = false; $('.hint').hidden = true; $('.grade').hidden = false; $('.type').hidden = true;
+  }
+  function check() {
+    const typed = $('.type input').value;
+    if (!typed.trim()) return flip();
+    const ok = SRS.matches(typed, Store.face(current).a);
+    $('.typed').hidden = false;
+    $('.typed').className = 'typed ' + (ok ? 'ok' : 'no');
+    $('.typed').textContent = (ok ? 'Right: ' : 'You typed: ') + typed;
+    flip();
+    (ok ? $('.got') : $('.again')).focus();
   }
 
-  function renderScores(scores, settings) {
+  function renderGoal(stats) {
+    const today = stats.day === new Date().toDateString() ? stats.reviewedToday : 0;
+    $('.goal').textContent = settings?.dailyGoal ? `${today}/${settings.dailyGoal} today` : '';
+  }
+
+  function renderScores(scores) {
     const box = $('.scores');
     box.textContent = '';
-    if (!settings.showScores) return;
+    if (!settings?.showScores) return;
     for (const g of Scores.pickForTile(scores.games || [], settings)) {
       const l = Scores.label(g);
+      const hidden = settings.spoilerSafe && g.state !== 'pre' && !revealed.has(g.league + g.id);
       const row = document.createElement('div');
-      row.className = 'row';
-      row.innerHTML = '<span class="t"></span><span class="d"></span><b></b><span></span>';
+      row.className = 'row' + (hidden ? ' hidden' : '');
+      row.innerHTML = '<span class="t"></span><span class="d"></span><b></b><span class="d"></span>';
       row.children[0].textContent = l.title;
       row.children[1].textContent = g.state === 'in' ? 'LIVE' : '';
       row.children[1].className = g.state === 'in' ? 'd live' : 'd';
-      row.children[2].textContent = l.line;
-      row.children[3].textContent = l.detail;
-      row.children[3].className = 'd';
+      row.children[2].textContent = hidden ? 'Tap to show score' : l.line;
+      row.children[3].textContent = hidden ? '' : l.detail;
+      if (hidden) row.children[2].addEventListener('click', () => { revealed.add(g.league + g.id); renderScores(scores); });
       box.appendChild(row);
     }
   }
 
   async function onStart() {
     if (!alive()) return stop();
-    const { decks, settings, scores } = await Store.get('decks', 'settings', 'scores');
-    if (settings.paused) return;
+    const st = await Store.get('decks', 'settings', 'scores', 'stats');
+    settings = st.settings;
+    if (settings.paused || settings.sites?.[site.id] === false) return;
     chrome.runtime.sendMessage({ type: 'refreshScores' }).catch(() => {});
-    cards = Store.activeCards(decks);
+    cards = Store.activeCards(st.decks);
     current = SRS.nextCard(cards);
     $('.make').hidden = true;
-    renderCard();
-    renderScores(scores, settings);
+    place(); renderCard(); renderScores(st.scores); renderGoal(st.stats);
     if (!current && !$('.scores').children.length) return;
     show();
   }
@@ -118,8 +155,7 @@
     if (!shown) return;
     if (!alive()) return stop();
     $('.make').hidden = !document.querySelector(site.answer);
-    const { settings } = await Store.get('settings');
-    if (!settings.stay) hideSoon(4000);
+    if (!settings?.stay) hideSoon(4000);
   }
 
   async function grade(gotIt) {
@@ -128,13 +164,18 @@
     cards = cards.map(c => (c.id === done.id ? done : c));
     current = thinking ? SRS.nextCard(cards, Date.now(), done.id) : null;
     renderCard();
+    renderGoal((await Store.get('stats')).stats);
     if (!thinking) hideSoon(1200);
   }
 
-  $('.card').addEventListener('click', flip);
+  $('.card').addEventListener('click', () => { if (!settings?.typeAnswer || !$('.a').hidden) flip(); else $('.type input').focus(); });
   $('.card').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+  $('.type').addEventListener('submit', e => { e.preventDefault(); check(); });
+  // Keep the AI site's own shortcuts from eating what you type in the bubble.
+  for (const ev of ['keydown', 'keyup', 'keypress']) $('.type input').addEventListener(ev, e => e.stopPropagation());
   $('.got').addEventListener('click', () => grade(true));
   $('.again').addEventListener('click', () => grade(false));
+  $('.skip').addEventListener('click', () => { if (current) { current = SRS.nextCard(cards, Date.now(), current.id); renderCard(); } });
   $('.x').addEventListener('click', hide);
   $('.make').addEventListener('click', () => {
     const all = document.querySelectorAll(site.answer);
@@ -146,19 +187,21 @@
   wc.addEventListener('mouseleave', () => { hovering = false; });
 
   chrome.storage.onChanged.addListener((ch, area) => {
-    if (area === 'local' && ch.scores && shown) Store.get('settings').then(({ settings }) => renderScores(ch.scores.newValue, settings));
+    if (area !== 'local' || !shown) return;
+    if (ch.settings) { settings = { ...settings, ...ch.settings.newValue }; place(); }
+    if (ch.scores) renderScores(ch.scores.newValue);
   });
 
   // ---- watch the page; check at most once per frame ----
   let queued = false;
-  function check() {
+  function tick() {
     queued = false;
     const t = isThinking();
     if (t === thinking) return;
     thinking = t;
     (t ? onStart : onEnd)().catch(() => {});
   }
-  const mo = new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(check); } });
-  mo.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-testid', 'aria-label', 'data-is-streaming', 'class'] });
+  const mo = new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(tick); } });
+  mo.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-testid', 'aria-label', 'data-is-streaming', 'class', 'disabled'] });
   function stop() { mo.disconnect(); host.remove(); } // extension was reloaded or removed
 })();

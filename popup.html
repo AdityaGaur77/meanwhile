@@ -15,6 +15,7 @@
   .game .t, .game .d { color: var(--soft); font-size: 12px; } .live { color: #c2261b !important; font-weight: 600; }
   .empty { color: var(--soft); font-size: 13px; }
   label { display: block; margin-top: 12px; }
+  button.ghost { background: var(--bg); color: var(--ink); border-color: var(--line); }
   button { width: 100%; margin-top: 12px; font: inherit; border: 1px solid var(--ink); background: var(--ink); color: var(--bg); border-radius: 8px; padding: 8px; cursor: pointer; }
 </style>
 </head>
@@ -22,13 +23,15 @@
 <div class="wrap">
   <div class="nums">
     <div class="num"><b id="due">0</b><span>cards due</span></div>
-    <div class="num"><b id="today">0</b><span>done today</span></div>
+    <div class="num"><b id="today">0</b><span>today</span></div>
     <div class="num"><b id="streak">0</b><span>day streak</span></div>
   </div>
+  <p class="empty" id="week" style="margin:8px 0 0"></p>
+  <button id="studyBtn">Study now</button>
   <h3>Your games</h3>
   <div id="games"></div>
   <label><input type="checkbox" id="paused"> Pause Wait Cards</label>
-  <button id="manage">Manage cards and teams</button>
+  <button id="manage" class="ghost">Manage cards and teams</button>
 </div>
 <script src="srs.js"></script>
 <script src="store.js"></script>

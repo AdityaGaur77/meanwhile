@@ -64,6 +64,14 @@
     <div class="leagues" id="leagues"></div>
     <div class="msg" id="sportMsg"></div>
     <div id="teamPickers"></div>
+    <label><input type="checkbox" id="spoilerSafe"> Spoiler-safe: hide scores until I tap them</label>
+    <p class="note" style="margin:12px 0 4px">Alerts (Pro): a Chrome notification for my teams when</p>
+    <label><input type="checkbox" id="alertsOn"> Alerts on</label>
+    <div class="row" id="alertKinds">
+      <label><input type="checkbox" data-alert="starts"> a game or F1 session starts</label>
+      <label><input type="checkbox" data-alert="scores"> someone scores</label>
+      <label><input type="checkbox" data-alert="finals"> a game ends</label>
+    </div>
   </section>
 
   <section>
@@ -80,14 +88,40 @@
 
   <section>
     <h2>Bubble</h2>
-    <label><input type="checkbox" id="paused"> Pause Wait Cards</label><br>
-    <label><input type="checkbox" id="stay"> Keep the card open after the AI finishes</label>
+    <label><input type="checkbox" id="paused"> Pause Wait Cards <span class="note">(shortcut Alt+Shift+W)</span></label><br>
+    <label><input type="checkbox" id="stay"> Keep the card open after the AI finishes</label><br>
+    <label><input type="checkbox" id="typeAnswer"> Type the answer before you see it (better for remembering)</label>
+    <div class="row">Daily goal <input type="number" id="dailyGoal" min="0" max="500" style="width:70px"> cards <span class="note">(0 = no goal)</span></div>
+    <div class="row">Corner <select id="corner">
+      <option value="br">Bottom right</option><option value="bl">Bottom left</option><option value="tr">Top right</option><option value="tl">Top left</option></select>
+      Theme <select id="theme">
+      <option value="auto">Match my computer</option><option value="light">Light</option><option value="dark">Dark</option>
+      <option value="chalk">Chalkboard (Pro)</option><option value="court">Court (Pro)</option><option value="night">Night game (Pro)</option></select>
+    </div>
+    <div class="msg" id="bubbleMsg"></div>
+    <p class="note" style="margin-bottom:4px">Show cards on:</p>
+    <div id="sites" class="leagues"></div>
+  </section>
+
+  <section>
+    <h2>Your progress</h2>
+    <p id="stats"></p>
+    <div class="row"><button id="study" class="main">Study now</button><span class="note">Go through due cards without waiting for an AI (Alt+Shift+S).</span></div>
+  </section>
+
+  <section>
+    <h2>Backup</h2>
+    <div class="row">
+      <button id="backup">Download backup</button>
+      <label><button id="restoreBtn">Restore from backup</button><input type="file" id="restore" accept=".json,application/json" hidden></label>
+    </div>
+    <div class="msg" id="backupMsg"></div>
   </section>
 
   <section class="pro">
     <h2>Wait Cards Pro</h2>
     <p id="proStatus"></p>
-    <p class="note">Free: 3 decks, F1 plus one more league, import and copy-prompt. Pro: unlimited decks, all leagues and teams, AI card maker with your own AI.</p>
+    <p class="note">Free: 3 decks, F1 plus one more league, import and copy-prompt, study page, type-the-answer, spoiler-safe scores. Pro: unlimited decks, all leagues and teams, AI card maker with your own AI, score alerts, extra themes, 30-day stats.</p>
     <details><summary>Developer</summary>
       <label><input type="checkbox" id="devPro"> Turn on Pro for testing</label>
     </details>
@@ -97,6 +131,7 @@
 <script src="importers.js"></script>
 <script src="store.js"></script>
 <script src="scores.js"></script>
+<script src="sites.js"></script>
 <script src="ai.js"></script>
 <script src="options.js"></script>
 </body>

@@ -100,6 +100,26 @@ const Scores = (() => {
     return { title: g.leagueName, line: `${s(g.away)}  @  ${s(g.home)}`, detail: when };
   }
 
-  return { LEAGUES, normalize, followed, pickForTile, needsFastPoll, fetchAll, fetchTeams, label, scoreboardUrl };
+  // Alerts for followed games: started, score changed, finished. F1 per session.
+  function diff(oldGames, newGames, settings) {
+    const a = settings.alerts || {};
+    if (!a.on) return [];
+    const before = new Map((oldGames || []).map(g => [g.league + g.id, g]));
+    const out = [];
+    for (const g of newGames) {
+      if (!followed(g, settings)) continue;
+      const o = before.get(g.league + g.id);
+      if (!o) continue; // first time we see it: no alert
+      const l = label(g);
+      const started = g.state === 'in' && (o.state !== 'in' || o.session !== g.session); // F1 moves session to session
+      if (a.starts && started) out.push({ id: g.id, title: `${l.title}: started`, message: g.league === 'f1' ? g.detail : l.line });
+      else if (a.finals && o.state === 'in' && g.state === 'post') out.push({ id: g.id, title: `${l.title}: final`, message: l.line });
+      else if (a.scores && g.state === 'in' && g.league !== 'f1' && (o.home.score !== g.home.score || o.away.score !== g.away.score))
+        out.push({ id: g.id, title: `${l.title}: score`, message: `${l.line} · ${l.detail}` });
+    }
+    return out;
+  }
+
+  return { LEAGUES, diff, normalize, followed, pickForTile, needsFastPoll, fetchAll, fetchTeams, label, scoreboardUrl };
 })();
 if (typeof module !== 'undefined') module.exports = Scores;

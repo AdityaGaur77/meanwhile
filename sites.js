@@ -16,4 +16,31 @@ const SITES = [
     stop: ['button[aria-label*="Stop response" i]', 'button.send-button.stop', 'mat-icon[fonticon="stop"]'],
     answer: 'model-response message-content, model-response',
   },
+  // Below: not yet checked on the live sites. They use the common "Stop" button label.
+  {
+    id: 'perplexity', name: 'Perplexity', host: /(^|\.)perplexity\.ai$/,
+    stop: ['button[aria-label*="Stop" i]', 'button[data-testid*="stop" i]'],
+    answer: '.prose',
+  },
+  {
+    id: 'copilot', name: 'Microsoft Copilot', host: /^copilot\.microsoft\.com$/,
+    stop: ['button[aria-label*="Stop" i]', 'button[data-testid*="stop" i]'],
+    answer: '[data-content="ai-message"], [class*="ai-message"]',
+  },
+  {
+    id: 'deepseek', name: 'DeepSeek', host: /^chat\.deepseek\.com$/,
+    stop: ['button[aria-label*="Stop" i]', 'div[role="button"][aria-label*="stop" i]'],
+    answer: '.ds-markdown',
+  },
+  {
+    id: 'grok', name: 'Grok', host: /(^|\.)grok\.com$/,
+    stop: ['button[aria-label*="Stop" i]'],
+    answer: '.message-bubble',
+  },
+  {
+    id: 'mistral', name: 'Le Chat (Mistral)', host: /^chat\.mistral\.ai$/,
+    stop: ['button[aria-label*="Stop" i]'],
+    answer: '[data-message-author-role="assistant"], .prose',
+  },
 ];
+for (const s of SITES) s.name ||= { chatgpt: 'ChatGPT', claude: 'Claude', gemini: 'Gemini' }[s.id];

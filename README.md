@@ -10,6 +10,18 @@ a flashcard pops up in the corner. **Sports Corner** shows live scores for your 
 3. The settings page opens. Pick your sports and teams.
 4. Go to chatgpt.com, claude.ai or gemini.google.com and ask something long. A card shows while it writes.
 
+## Features
+- Card bubble on ChatGPT, Claude, Gemini, Perplexity, Copilot, DeepSeek, Grok and Le Chat (turn each on/off).
+- Type-the-answer mode, Skip, daily goal ("7/20 today"), 4 corners, 6 themes (3 are Pro).
+- "Both ways" decks: sometimes the answer side shows first.
+- Study page (Alt+Shift+S): due cards without waiting, Space flips, 1 = Again, 2 = Got it.
+- Due-card count on the toolbar icon. Alt+Shift+W pauses.
+- Right-click selected text on any page → "Make Wait Cards from …".
+- Sports Corner: spoiler-safe mode (tap to see a score). Pro: Chrome alerts when a game or F1 session starts,
+  someone scores, or a game ends.
+- Stats: 7-day count and % right, streak and best streak (Pro: 30 days).
+- Export a deck (Tab-separated, works with Quizlet/Anki), full backup and restore.
+
 ## Making cards
 - Type them (Decks → Edit), or paste a Quizlet / Anki export, CSV, or `Q: / A:` lines → **Import as cards**.
 - **Copy prompt for my own chat**: free, no key. Paste the prompt into your own AI chat, paste its answer back, import.
@@ -25,6 +37,7 @@ a flashcard pops up in the corner. **Sports Corner** shows live scores for your 
 | `importers.js` | Paste → cards |
 | `scores.js` | ESPN score feed (free, unofficial) and team filters |
 | `ai.js` | AI providers for making cards |
+| `study.html/js` | Study page |
 | `store.js` | Saved data, free limits, `isPro()` |
 | `background.js` | Score refresh (1 min while your game is live, else 30 min) |
 
@@ -35,4 +48,5 @@ run `python -m http.server 8765` here and open `http://127.0.0.1:8765/test/harne
 ## Before the Chrome Web Store
 - Replace the `isPro()` stored flag with ExtensionPay (needs an adult's Stripe account) and remove the
   Developer "Turn on Pro" switch in `options.html`.
-- Check the selectors in `sites.js` on all three sites while signed in.
+- Check the selectors in `sites.js` on every site while signed in. Perplexity, Copilot, DeepSeek, Grok and
+  Le Chat are not checked yet.

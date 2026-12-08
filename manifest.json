@@ -1,10 +1,15 @@
 {
   "manifest_version": 3,
   "name": "Wait Cards",
-  "version": "0.1.0",
-  "description": "Turn AI wait time into study time. A flashcard (and your teams' live scores) while ChatGPT, Claude or Gemini thinks.",
+  "version": "0.2.0",
+  "description": "Turn AI wait time into study time. A flashcard (and your teams' live scores) while ChatGPT, Claude, Gemini and more think.",
   "minimum_chrome_version": "116",
-  "permissions": ["storage", "alarms"],
+  "permissions": [
+    "storage",
+    "alarms",
+    "notifications",
+    "contextMenus"
+  ],
   "host_permissions": [
     "https://site.api.espn.com/*",
     "https://site.web.api.espn.com/*"
@@ -15,17 +20,62 @@
     "https://api.anthropic.com/*",
     "http://localhost:11434/*"
   ],
-  "background": { "service_worker": "background.js" },
-  "content_scripts": [{
-    "matches": ["https://chatgpt.com/*", "https://chat.openai.com/*", "https://claude.ai/*", "https://gemini.google.com/*"],
-    "js": ["srs.js", "store.js", "scores.js", "sites.js", "content.js"],
-    "run_at": "document_idle"
-  }],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*",
+        "https://claude.ai/*",
+        "https://gemini.google.com/*",
+        "https://www.perplexity.ai/*",
+        "https://perplexity.ai/*",
+        "https://copilot.microsoft.com/*",
+        "https://chat.deepseek.com/*",
+        "https://grok.com/*",
+        "https://chat.mistral.ai/*"
+      ],
+      "js": [
+        "srs.js",
+        "store.js",
+        "scores.js",
+        "sites.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
   "action": {
     "default_popup": "popup.html",
     "default_title": "Wait Cards",
-    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
   },
   "options_page": "options.html",
-  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "commands": {
+    "toggle-pause": {
+      "suggested_key": {
+        "default": "Alt+Shift+W"
+      },
+      "description": "Pause or resume Wait Cards"
+    },
+    "open-study": {
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
+      "description": "Open the study page"
+    }
+  }
 }
