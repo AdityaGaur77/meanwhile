@@ -17,7 +17,7 @@ Themes.paintPage();
   const games = settings.showScores ? Scores.pickForTile(scores.games || [], settings, Date.now(), 5) : [];
   if (!games.length) $('games').innerHTML = '<div class="empty">No games right now. Pick teams in "Manage".</div>';
   for (const g of games) {
-    const l = Scores.label(g);
+    const l = Scores.label(g, settings.fullNames);
     const row = document.createElement('div');
     row.className = 'game';
     row.innerHTML = '<span class="t"></span><span class="d"></span><b></b><span class="d"></span>';

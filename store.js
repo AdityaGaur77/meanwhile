@@ -20,6 +20,10 @@ const Store = (() => {
       sites: {}, // site id -> false to turn a site off
       pausedUntil: 0, // snooze
       remind: { on: false, hour: 16 },
+      // more ways to set it up
+      showCards: true, // false = scores only
+      maxGames: 3, gameFilter: 'all', fullNames: false, scoresBelow: false,
+      size: 'm', delay: 0, hideAfter: 4,
     },
     stats: { day: '', reviewedToday: 0, streak: 0, best: 0, waitMs: 0, history: {} },
     scores: { updated: 0, games: [], errors: [] },

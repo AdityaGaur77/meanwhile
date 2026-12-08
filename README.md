@@ -22,8 +22,13 @@ No account, no server. Your cards stay in your browser. Plain JavaScript, Manife
 - Study page (Alt+Shift+S): due cards without waiting, Space flips, 1 = Again, 2 = Got it.
 - Due-card count on the toolbar icon. Alt+Shift+W pauses.
 - Right-click selected text on any page → "Make Wait Cards from …".
-- Sports Corner: spoiler-safe mode (tap to see a score). Pro: Chrome alerts when a game or F1 session starts,
-  someone scores, or a game ends.
+- Sports Corner: 18 leagues. Racing (F1, IndyCar), basketball (NBA, WNBA, college), football (NFL, college),
+  soccer (Premier League, La Liga, Bundesliga, Serie A, Ligue 1, Champions League, MLS, NWSL), MLB, NHL, cricket.
+  Pick teams, how many games (1–5), which games (live / next / recent results), short or full team names,
+  scores above or below the card, and spoiler-safe mode (tap to see a score).
+  Pro: Chrome alerts when a game or race session starts, someone scores, or a game ends.
+- Bubble setup: size (small, normal, large), wait 0–5 seconds before showing (skips quick answers),
+  close after 2–15 seconds or stay open, scores-only mode (turn flashcards off).
 - Stats: 7-day count and % right, streak and best streak (Pro: 30 days).
 - Export a deck (Tab-separated, works with Quizlet/Anki), full backup and restore.
 - Share a deck with a friend as a code ("WC1:…") they paste into Add cards. No server.

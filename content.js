@@ -21,6 +21,7 @@
       background: var(--bg); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.14);
       overflow: hidden; opacity: 0; transform: translateY(8px); transition: opacity .18s, transform .18s; }
     .wc.on { opacity: 1; transform: none; }
+    .wc { display: flex; flex-direction: column; } .wc > * { order: 2; } .wc > .top { order: 0; } .wc.below > .scores { order: 3; }
     .top { display: flex; align-items: center; gap: 8px; padding: 8px 12px 0; font-size: 12px; color: var(--soft); }
     .top .goal { margin-left: auto; }
     .x { border: 0; background: none; font-size: 18px; line-height: 1; color: var(--soft); cursor: pointer; padding: 2px 4px; }
@@ -60,6 +61,8 @@
     const c = settings?.corner || 'br';
     host.style.cssText = `position:fixed;z-index:2147483646;${c[0] === 't' ? 'top:72px' : 'bottom:110px'};${c[1] === 'l' ? 'left:20px' : 'right:20px'};`;
     Themes.apply(wc, settings?.theme || 'auto', pro, Themes.prefersDark());
+    wc.style.zoom = { s: 0.85, m: 1, l: 1.2 }[settings?.size] || 1;
+    wc.classList.toggle('below', !!settings?.scoresBelow);
   }
 
   function show() {
@@ -117,7 +120,7 @@
     box.textContent = '';
     if (!settings?.showScores) return;
     for (const g of Scores.pickForTile(scores.games || [], settings)) {
-      const l = Scores.label(g);
+      const l = Scores.label(g, settings.fullNames);
       const hidden = settings.spoilerSafe && g.state !== 'pre' && !revealed.has(g.league + g.id);
       const row = document.createElement('div');
       row.className = 'row' + (hidden ? ' hidden' : '');
@@ -140,11 +143,13 @@
     if (Store.isPaused(settings) || settings.sites?.[site.id] === false) return;
     chrome.runtime.sendMessage({ type: 'refreshScores' }).catch(() => {});
     cards = Store.activeCards(st.decks);
-    current = SRS.nextCard(cards);
+    current = settings.showCards === false ? null : SRS.nextCard(cards);
     $('.make').hidden = true;
     place(); renderCard(); renderScores(st.scores); renderGoal(st.stats);
     if (!current && !$('.scores').children.length) return;
     waitStart = Date.now();
+    // Short answers can finish before the delay: then no card flashes up.
+    if (settings.delay > 0) { await new Promise(r => setTimeout(r, settings.delay * 1000)); if (!thinking) return; }
     show();
   }
 
@@ -154,7 +159,7 @@
     waitStart = 0; // counted even if the bubble was closed early: the card was still shown
     if (!shown) return;
     $('.make').hidden = !document.querySelector(site.answer);
-    if (!settings?.stay) hideSoon(4000);
+    if (!settings?.stay) hideSoon((settings?.hideAfter || 4) * 1000);
   }
 
   let grading = false;

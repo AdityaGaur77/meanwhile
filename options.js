@@ -253,7 +253,8 @@ async function takePending() {
 async function renderLeagues() {
   $('showScores').checked = state.settings.showScores;
   const pro = await Store.isPro();
-  $('leagues').replaceChildren(...Object.entries(Scores.LEAGUES).map(([k, L]) => h('label', {},
+  const groups = Object.groupBy(Object.entries(Scores.LEAGUES), ([, L]) => L.sport);
+  $('leagues').replaceChildren(...Object.entries(groups).map(([sport, list]) => h('div', { className: 'sport' }, h('b', { textContent: sport + ': ' }), ...list.map(([k, L]) => h('label', {},
     h('input', { type: 'checkbox', checked: state.settings.leagues.includes(k), onchange: async e => {
       const on = e.target.checked;
       const others = state.settings.leagues.filter(x => x !== 'f1' && x !== k).length;
@@ -264,7 +265,7 @@ async function renderLeagues() {
       say('sportMsg', '');
       await patchSettings({ leagues: on ? [...new Set([...state.settings.leagues, k])] : state.settings.leagues.filter(x => x !== k) });
       renderTeamPickers(); renderWelcome();
-    } }), ' ', L.name)));
+    } }), ' ', L.name)))));
   renderTeamPickers();
 }
 
@@ -279,7 +280,7 @@ async function renderTeamPickers() {
     if (!L) continue;
     const chosen = state.settings.teams[k] || [];
     const set = list => patchSettings({ teams: { ...state.settings.teams, [k]: list } }).then(renderWelcome);
-    if (k === 'f1') { wrap.append(h('p', { className: 'note', textContent: 'F1: shows the current or next session, with the top 3.' })); continue; }
+    if (L.kind === 'race') { wrap.append(h('p', { className: 'note', textContent: `${L.name}: shows the current or next session, with the top 3.` })); continue; }
     if (L.kind === 'cricket') {
       wrap.append(h('div', { className: 'row' }, h('span', { textContent: 'Cricket teams (comma-separated, empty = all):' }),
         h('input', { type: 'text', value: chosen.join(', '), placeholder: 'India, Mumbai Indians', size: 30,
@@ -336,6 +337,9 @@ function renderBubble() {
   const st = state.settings;
   $('paused').checked = st.paused; $('stay').checked = st.stay; $('typeAnswer').checked = st.typeAnswer;
   $('dailyGoal').value = st.dailyGoal; $('corner').value = st.corner;
+  $('showCards').checked = st.showCards; $('size').value = st.size; $('delay').value = String(st.delay); $('hideAfter').value = String(st.hideAfter);
+  $('hideAfterRow').hidden = st.stay;
+  $('maxGames').value = String(st.maxGames); $('gameFilter').value = st.gameFilter; $('fullNames').value = st.fullNames ? '1' : ''; $('scoresBelow').value = st.scoresBelow ? '1' : '';
   renderThemes();
   $('spoilerSafe').checked = st.spoilerSafe;
   $('alertsOn').checked = st.alerts.on;
@@ -351,6 +355,11 @@ const bindSetting = (id, key, read = el => el.checked) => { $(id).onchange = e =
 bindSetting('paused', 'paused'); bindSetting('stay', 'stay'); bindSetting('typeAnswer', 'typeAnswer'); bindSetting('spoilerSafe', 'spoilerSafe');
 bindSetting('dailyGoal', 'dailyGoal', el => Math.max(0, Math.min(500, parseInt(el.value, 10) || 0)));
 bindSetting('corner', 'corner', el => el.value);
+$('stay').addEventListener('change', e => { $('hideAfterRow').hidden = e.target.checked; });
+bindSetting('showCards', 'showCards'); bindSetting('size', 'size', el => el.value); bindSetting('gameFilter', 'gameFilter', el => el.value);
+const pickNum = (id, key, lo, hi) => bindSetting(id, key, el => Math.max(lo, Math.min(hi, Number(el.value) || lo)));
+pickNum('delay', 'delay', 0, 5); pickNum('hideAfter', 'hideAfter', 2, 15); pickNum('maxGames', 'maxGames', 1, 5);
+bindSetting('fullNames', 'fullNames', el => !!el.value); bindSetting('scoresBelow', 'scoresBelow', el => !!el.value);
 $('unsnooze').onclick = () => patchSettings({ pausedUntil: 0 }).then(renderBubble);
 // Each choice is a small sample drawn in its own colors. Pro ones show but do not save without Pro.
 async function renderThemes() {

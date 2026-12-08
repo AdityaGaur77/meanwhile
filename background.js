@@ -100,7 +100,8 @@ chrome.commands.onCommand.addListener(cmd => {
   if (cmd === 'open-study') openStudy();
 });
 
-chrome.runtime.onMessage.addListener(msg => {
+chrome.runtime.onMessage.addListener((msg, sender) => {
+  if (sender.id !== chrome.runtime.id || !msg || typeof msg !== 'object') return; // only our own pages and scripts
   if (msg.type === 'refreshScores') refreshScores();
   if (msg.type === 'makeCards' && typeof msg.text === 'string') sendToMaker(msg.text);
   if (msg.type === 'openStudy') openStudy();

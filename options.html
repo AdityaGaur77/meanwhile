@@ -31,6 +31,7 @@
   th { color: var(--soft); font-weight: 500; font-size: 12.5px; }
   .preview label { display: flex; gap: 8px; padding: 4px 0; } .preview .a { color: var(--soft); }
   .leagues label, .providers label { display: block; padding: 3px 0; }
+  .leagues .sport { padding: 3px 0; } .leagues .sport label { display: inline-block; margin-right: 14px; padding: 0; }
   .teams { max-height: 220px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; margin: 6px 0 12px; columns: 2; }
   .teams label { display: block; font-size: 13.5px; break-inside: avoid; }
   .pro { background: var(--panel); }
@@ -79,10 +80,14 @@
     <div class="msg" id="sportMsg"></div>
     <div id="teamPickers"></div>
     <label><input type="checkbox" id="spoilerSafe"> Spoiler-safe: hide scores until I tap them</label>
+    <div class="row">Show up to <select id="maxGames"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select> games
+      · Which games <select id="gameFilter"><option value="all">Live, next and recent results</option><option value="noFinals">Live and next (no results)</option><option value="live">Only live games</option></select></div>
+    <div class="row">Team names <select id="fullNames"><option value="">Short (KC)</option><option value="1">Full (Kansas City Chiefs)</option></select>
+      · Scores go <select id="scoresBelow"><option value="">above the card</option><option value="1">below the card</option></select></div>
     <p class="note" style="margin:12px 0 4px">Alerts (Pro, coming soon): a Chrome notification for my teams when</p>
     <label><input type="checkbox" id="alertsOn"> Alerts on</label>
     <div class="row" id="alertKinds">
-      <label><input type="checkbox" data-alert="starts"> a game or F1 session starts</label>
+      <label><input type="checkbox" data-alert="starts"> a game or race session starts</label>
       <label><input type="checkbox" data-alert="scores"> someone scores</label>
       <label><input type="checkbox" data-alert="finals"> a game ends</label>
     </div>
@@ -104,11 +109,16 @@
     <h2>Bubble</h2>
     <label><input type="checkbox" id="paused"> Pause Wait Cards <span class="note">(shortcut Alt+Shift+W)</span></label>
     <span class="note" id="snoozed"></span> <button id="unsnooze" hidden>Wake up now</button><br>
-    <label><input type="checkbox" id="stay"> Keep the card open after the AI finishes</label><br>
+    <label><input type="checkbox" id="showCards"> Show flashcards <span class="note">(turn off for scores only)</span></label><br>
+    <label><input type="checkbox" id="stay"> Keep the card open after the AI finishes</label>
+    <span id="hideAfterRow">· else close it after <select id="hideAfter"><option value="2">2</option><option value="4">4</option><option value="8">8</option><option value="15">15</option></select> seconds</span><br>
     <label><input type="checkbox" id="typeAnswer"> Type the answer before you see it (better for remembering)</label>
     <div class="row">Daily goal <input type="number" id="dailyGoal" min="0" max="500" style="width:70px"> cards <span class="note">(0 = no goal)</span></div>
     <div class="row">Corner <select id="corner">
       <option value="br">Bottom right</option><option value="bl">Bottom left</option><option value="tr">Top right</option><option value="tl">Top left</option></select>
+      Size <select id="size"><option value="s">Small</option><option value="m">Normal</option><option value="l">Large</option></select>
+      Wait <select id="delay"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="5">5</option></select> seconds before showing
+      <span class="note">(skips quick answers)</span>
     </div>
     <p class="note" style="margin-bottom:4px">Colors (for the card, popup, study page and this page):</p>
     <div id="themes" class="themes" role="radiogroup" aria-label="Colors"></div>

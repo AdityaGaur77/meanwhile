@@ -24,8 +24,10 @@ Make cards your way:
 - Add a ready-made deck: world capitals, periodic table, Spanish, SAT words, sports rules
 - Get a deck from a friend with a share code
 
-Sports Corner shows live scores for your teams in the same bubble: F1, NBA, NFL, Premier League,
-Champions League, MLS and cricket. Spoiler-safe mode hides scores until you tap them.
+Sports Corner shows live scores for your teams in the same bubble. 18 leagues: F1, IndyCar, NBA, WNBA, NFL,
+college football and basketball, MLB, NHL, Premier League, La Liga, Bundesliga, Serie A, Ligue 1,
+Champions League, MLS, NWSL and cricket. Spoiler-safe mode hides scores until you tap them.
+Pick how many games, which games, and where they show. A scores-only mode is there for sports fans.
 
 Also: type-the-answer mode, daily goal and streaks, a study page with keyboard keys, test-date cram mode,
 hard-card list, reminders, themes, backup, and no account.

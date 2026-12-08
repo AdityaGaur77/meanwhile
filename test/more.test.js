@@ -89,3 +89,25 @@ test('library: decks are well formed', () => {
     for (const [q, a] of d.cards) assert.ok(q && a);
   }
 });
+
+test('share code that unzips too big is refused', async () => {
+  const zlib = require('node:zlib');
+  const bomb = 'WC1:' + zlib.gzipSync(Buffer.alloc(30_000_000, 32)).toString('base64url');
+  await assert.rejects(Share.decode(bomb), /too big/);
+});
+
+test('more leagues, game filter, max games, full names', () => {
+  const Scores = require('../scores.js');
+  for (const k of ['indycar', 'mlb', 'nhl', 'wnba', 'laliga', 'ncaaf']) assert.ok(Scores.LEAGUES[k]?.sport, k);
+  const race = Scores.normalize('indycar', { events: [{ id: '1', name: 'Monterey', competitions: [{ status: { type: { state: 'post' } }, competitors: [{ order: 1, athlete: { shortName: 'S. McLaughlin' } }] }] }] });
+  assert.strictEqual(race[0].league, 'indycar'); assert.strictEqual(race[0].leagueName, 'IndyCar');
+  const t = (id, state, start) => ({ league: 'nhl', leagueName: 'NHL', id, state, start, detail: '', home: { id: '1', abbr: 'BOS', name: 'Boston Bruins', score: '2' }, away: { id: '2', abbr: 'NYR', name: 'New York Rangers', score: '1' } });
+  const now = Date.now(), games = [t('a', 'in', now), t('b', 'pre', now + 1e6), t('c', 'post', now - 1e6), t('d', 'pre', now + 2e6)];
+  const base = { leagues: ['nhl'], teams: {} };
+  assert.deepStrictEqual(Scores.pickForTile(games, base, now).map(g => g.id), ['a', 'b', 'd']);
+  assert.deepStrictEqual(Scores.pickForTile(games, { ...base, maxGames: 5 }, now).map(g => g.id), ['a', 'b', 'd', 'c']);
+  assert.deepStrictEqual(Scores.pickForTile(games, { ...base, gameFilter: 'live' }, now).map(g => g.id), ['a']);
+  assert.deepStrictEqual(Scores.pickForTile(games, { ...base, gameFilter: 'noFinals', maxGames: 5 }, now).map(g => g.id), ['a', 'b', 'd']);
+  assert.match(Scores.label(games[0], true).line, /New York Rangers 1 {2}@ {2}Boston Bruins 2/);
+  assert.match(Scores.label(games[0]).line, /NYR 1/);
+});
