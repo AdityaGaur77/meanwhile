@@ -21,6 +21,14 @@ a flashcard pops up in the corner. **Sports Corner** shows live scores for your 
   someone scores, or a game ends.
 - Stats: 7-day count and % right, streak and best streak (Pro: 30 days).
 - Export a deck (Tab-separated, works with Quizlet/Anki), full backup and restore.
+- Share a deck with a friend as a code ("WC1:…") they paste into Add cards. No server.
+- Ready-made decks: sports rules, world capitals, periodic table, Spanish, SAT words.
+- Cloze cards: "The {{mitochondria}} makes ATP" becomes a fill-in-the-blank card.
+- Test date per deck: in the last 7 days, cards you have not learned yet come up first.
+- Hard cards: forgotten 3+ times after learning; filter them in the deck editor.
+- Snooze 1h from the bubble; daily reminder notification; "minutes of AI wait turned into study".
+- Read aloud on the study page (R).
+- Get-started checklist on the settings page.
 
 ## Making cards
 - Type them (Decks → Edit), or paste a Quizlet / Anki export, CSV, or `Q: / A:` lines → **Import as cards**.
@@ -41,8 +49,12 @@ a flashcard pops up in the corner. **Sports Corner** shows live scores for your 
 | `store.js` | Saved data, free limits, `isPro()` |
 | `background.js` | Score refresh (1 min while your game is live, else 30 min) |
 
+## Release
+`powershell -File pack.ps1` makes `dist\wait-cards-<version>.zip` for the Chrome Web Store.
+`STORE.md` has the listing text and permission reasons. `PRIVACY.md` is the privacy policy (host it and link it).
+
 ## Tests
-`npm test` (Node 18+, no installs). `test/harness.html` is a fake AI page for checking the bubble:
+`npm test` (Node 18+, no installs, 25 tests). `test/harness.html` is a fake AI page for checking the bubble:
 run `python -m http.server 8765` here and open `http://127.0.0.1:8765/test/harness.html`.
 
 ## Before the Chrome Web Store

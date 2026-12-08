@@ -9,7 +9,9 @@ const SRS = (() => {
 
   function review(card, gotIt, now = Date.now()) {
     const box = gotIt ? Math.min(card.box + 1, BOX_WAIT.length - 1) : 0;
-    return { ...card, box, due: now + BOX_WAIT[box] };
+    // lapses: times you forgot it after learning it once. 3+ = a "hard card".
+    const lapses = (card.lapses || 0) + (!gotIt && card.box > 0 ? 1 : 0);
+    return { ...card, box, due: now + BOX_WAIT[box], lapses };
   }
 
   // Most overdue card; if none is due, the one due soonest, so a wait always has a card.

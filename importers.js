@@ -31,15 +31,24 @@ const Importers = (() => {
   }
 
   function parse(text) {
-    const lines = String(text).replace(/\r/g, '').split('\n')
-      .filter(l => l.trim() && !l.startsWith('#')); // Anki export headers start with '#'
+    let lines = String(text).replace(/\r/g, '').split('\n')
+      .filter(l => l.trim() && !/^#\w+:/.test(l)); // Anki export headers look like "#separator:tab"
+    // Cloze lines: "The {{mitochondria}} makes ATP" -> one card per {{blank}}.
+    const cloze = [];
+    lines = lines.filter(l => {
+      const blanks = [...l.matchAll(/\{\{(?:c\d+::)?(.+?)\}\}/g)];
+      if (!blanks.length) return true;
+      for (const b of blanks) cloze.push({ q: l.replace(b[0], '_____').replace(/\{\{(?:c\d+::)?(.+?)\}\}/g, '$1'), a: b[1] });
+      return false;
+    });
+    const tabRow = l => { const cols = l.split('\t'); return { q: cols[0], a: cols.slice(1).find(x => x.trim()) || '' }; };
     let cards;
-    if (lines.some(l => /^\s*(Q|Question)\s*[:.)]/i.test(l))) cards = parseQA(lines);
-    else if (lines.some(l => l.includes('\t'))) cards = lines.filter(l => l.includes('\t')).map(l => { const [q, ...rest] = l.split('\t'); return { q, a: rest.join(' ') }; });
+    if (lines.some(l => /^\s*(Q|Question)\s*[:.)]/i.test(l))) cards = [...parseQA(lines.filter(l => !l.includes('\t'))), ...lines.filter(l => l.includes('\t')).map(tabRow)];
+    else if (lines.some(l => l.includes('\t'))) cards = lines.filter(l => l.includes('\t')).map(tabRow);
     else if (lines.some(l => l.includes(','))) cards = lines.map(parseCsvLine).filter(c => c.length >= 2).map(([q, ...rest]) => ({ q, a: rest.join(', ') }));
     else if (lines.some(l => / [-–] /.test(l))) cards = lines.filter(l => / [-–] /.test(l)).map(l => { const i = l.search(/ [-–] /); return { q: l.slice(0, i), a: l.slice(i + 3) }; });
     else cards = [];
-    return cards.map(c => ({ q: clean(c.q), a: clean(c.a) })).filter(c => c.q && c.a);
+    return [...cloze, ...cards].map(c => ({ q: clean(c.q), a: clean(c.a) })).filter(c => c.q && c.a);
   }
 
   return { parse };

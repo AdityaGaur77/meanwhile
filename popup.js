@@ -7,7 +7,9 @@ const $ = id => document.getElementById(id);
   const done = stats.day === today ? stats.reviewedToday : 0;
   $('today').textContent = settings.dailyGoal ? `${done}/${settings.dailyGoal}` : done;
   const w = SRS.summarize(stats.history, 7);
-  $('week').textContent = w.n ? `Last 7 days: ${w.n} cards, ${w.pct}% right.` : '';
+  const mins = Math.round((stats.waitMs || 0) / 60000);
+  $('week').textContent = [w.n ? `Last 7 days: ${w.n} cards, ${w.pct}% right.` : '', mins ? `${mins} min of AI wait time turned into study.` : ''].join(' ');
+  if (settings.pausedUntil > Date.now()) $('week').textContent += ` Snoozed until ${new Date(settings.pausedUntil).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.`;
   $('streak').textContent = stats.day === today || stats.day === yesterday ? stats.streak : 0;
   $('paused').checked = settings.paused;
 
@@ -31,7 +33,7 @@ const $ = id => document.getElementById(id);
 
 $('paused').onchange = async e => {
   const { settings } = await Store.get('settings');
-  await Store.set({ settings: { ...settings, paused: e.target.checked } });
+  await Store.set({ settings: { ...settings, paused: e.target.checked, pausedUntil: 0 } });
 };
 $('studyBtn').onclick = () => chrome.runtime.sendMessage({ type: 'openStudy' });
 $('manage').onclick = () => chrome.runtime.openOptionsPage();

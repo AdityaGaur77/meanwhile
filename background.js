@@ -1,15 +1,25 @@
 importScripts('srs.js', 'store.js', 'scores.js');
 
-const FAST = 1, SLOW = 30; // minutes between score checks
+const FAST = 1, SLOW = 15; // minutes between score checks
+const links = new Map(); // notification id -> page to open on click
 
-async function refreshScores(force = false) {
+let inFlight = null; // one refresh at a time, or two could both send the same alert
+function refreshScores(force = false) {
+  return (inFlight ||= doRefresh(force).finally(() => { inFlight = null; }));
+}
+async function doRefresh(force) {
   const { settings, scores, pro } = await Store.get('settings', 'scores', 'pro');
   if (!settings.showScores || !settings.leagues.length) return;
   if (!force && Date.now() - scores.updated < 55 * 1000) return;
   const fresh = await Scores.fetchAll(settings);
+  // A league that failed this time keeps its last games instead of vanishing.
+  const failed = new Set(fresh.errors.map(e => e.split(':')[0]));
+  fresh.games.push(...(scores.games || []).filter(g => failed.has(g.league)));
   await Store.set({ scores: fresh });
   if (pro) for (const a of Scores.diff(scores.games, fresh.games, settings)) {
-    chrome.notifications.create(`wc-${a.id}-${Date.now()}`, { type: 'basic', iconUrl: 'icons/icon128.png', title: a.title, message: a.message, silent: false });
+    const id = `wc-${a.id}-${Date.now()}`;
+    if (a.link) links.set(id, a.link);
+    chrome.notifications.create(id, { type: 'basic', iconUrl: 'icons/icon128.png', title: a.title, message: a.message });
   }
   const period = Scores.needsFastPoll(fresh.games, settings) ? FAST : SLOW;
   const alarm = await chrome.alarms.get('scores');
@@ -21,7 +31,25 @@ async function updateBadge() {
   const { decks, settings } = await Store.get('decks', 'settings');
   const n = SRS.dueCount(Store.activeCards(decks));
   chrome.action.setBadgeBackgroundColor({ color: '#2f6fed' });
-  chrome.action.setBadgeText({ text: settings.paused ? 'off' : n ? String(Math.min(n, 999)) : '' });
+  chrome.action.setBadgeText({ text: Store.isPaused(settings) ? 'off' : n ? String(Math.min(n, 999)) : '' });
+}
+
+// Daily "cards are due" reminder at the hour the user picked.
+async function scheduleReminder() {
+  const { settings } = await Store.get('settings');
+  await chrome.alarms.clear('remind');
+  if (!settings.remind?.on) return;
+  const t = new Date(); t.setHours(settings.remind.hour, 0, 0, 0);
+  if (t.getTime() <= Date.now()) t.setDate(t.getDate() + 1);
+  chrome.alarms.create('remind', { when: t.getTime(), periodInMinutes: 24 * 60 });
+}
+async function remind() {
+  const { decks, stats, settings } = await Store.get('decks', 'stats', 'settings');
+  const n = SRS.dueCount(Store.activeCards(decks));
+  const doneToday = stats.day === new Date().toDateString() ? stats.reviewedToday : 0;
+  if (!n || (settings.dailyGoal && doneToday >= settings.dailyGoal)) return;
+  chrome.notifications.create('wc-remind', { type: 'basic', iconUrl: 'icons/icon128.png',
+    title: `${n} card${n === 1 ? '' : 's'} due`, message: `About ${Math.max(1, Math.round(n * 8 / 60))} min. Click to study now.` });
 }
 
 async function togglePause() {
@@ -35,8 +63,8 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   await Store.init();
   chrome.alarms.create('scores', { periodInMinutes: SLOW });
   chrome.alarms.create('badge', { periodInMinutes: 10 });
-  chrome.contextMenus.create({ id: 'add-selection', title: 'Make Wait Cards from "%s"', contexts: ['selection'] });
-  refreshScores(true); updateBadge();
+  chrome.contextMenus.removeAll(() => chrome.contextMenus.create({ id: 'add-selection', title: 'Make Wait Cards from "%s"', contexts: ['selection'] }));
+  refreshScores(true); updateBadge(); scheduleReminder();
   if (reason === 'install') chrome.runtime.openOptionsPage();
 });
 chrome.runtime.onStartup.addListener(updateBadge);
@@ -44,6 +72,13 @@ chrome.runtime.onStartup.addListener(updateBadge);
 chrome.alarms.onAlarm.addListener(a => {
   if (a.name === 'scores') refreshScores();
   if (a.name === 'badge') updateBadge();
+  if (a.name === 'remind') remind();
+});
+
+chrome.notifications.onClicked.addListener(id => {
+  if (id === 'wc-remind') openStudy();
+  else if (links.has(id)) chrome.tabs.create({ url: links.get(id) });
+  chrome.notifications.clear(id);
 });
 
 chrome.storage.onChanged.addListener((ch, area) => {
@@ -52,6 +87,7 @@ chrome.storage.onChanged.addListener((ch, area) => {
   if (!ch.settings) return;
   const o = ch.settings.oldValue || {}, n = ch.settings.newValue || {};
   if (JSON.stringify([o.leagues, o.teams, o.showScores]) !== JSON.stringify([n.leagues, n.teams, n.showScores])) refreshScores(true);
+  if (JSON.stringify(o.remind) !== JSON.stringify(n.remind)) scheduleReminder();
 });
 
 const sendToMaker = text => Store.set({ pendingText: String(text).slice(0, 12000) }).then(() => chrome.runtime.openOptionsPage());
@@ -67,4 +103,5 @@ chrome.runtime.onMessage.addListener(msg => {
   if (msg.type === 'refreshScores') refreshScores();
   if (msg.type === 'makeCards' && typeof msg.text === 'string') sendToMaker(msg.text);
   if (msg.type === 'openStudy') openStudy();
+  if (msg.type === 'wait' && typeof msg.ms === 'number') Store.addWait(msg.ms);
 });

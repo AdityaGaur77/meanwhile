@@ -18,8 +18,10 @@ const Store = (() => {
       typeAnswer: false, dailyGoal: 20, theme: 'auto', corner: 'br', spoilerSafe: false,
       alerts: { on: false, starts: true, scores: true, finals: true },
       sites: {}, // site id -> false to turn a site off
+      pausedUntil: 0, // snooze
+      remind: { on: false, hour: 16 },
     },
-    stats: { day: '', reviewedToday: 0, streak: 0, best: 0, history: {} },
+    stats: { day: '', reviewedToday: 0, streak: 0, best: 0, waitMs: 0, history: {} },
     scores: { updated: 0, games: [], errors: [] },
     pro: false,
   });
@@ -29,7 +31,7 @@ const Store = (() => {
     const got = await chrome.storage.local.get(keys.length ? keys : null);
     const out = {};
     for (const k of (keys.length ? keys : Object.keys(d))) out[k] = got[k] ?? d[k];
-    if (out.settings) out.settings = { ...d.settings, ...out.settings, alerts: { ...d.settings.alerts, ...out.settings.alerts } };
+    if (out.settings) out.settings = { ...d.settings, ...out.settings, alerts: { ...d.settings.alerts, ...out.settings.alerts }, remind: { ...d.settings.remind, ...out.settings.remind } };
     if (out.stats) out.stats = { ...d.stats, ...out.stats };
     return out;
   }
@@ -43,8 +45,17 @@ const Store = (() => {
   }
 
   // Cards from decks that are on. Reverse decks show the answer side first, half the time.
-  const activeCards = (decks, rnd = Math.random) => decks.filter(d => d.on !== false)
-    .flatMap(d => d.cards.map(c => (d.reverse && rnd() < 0.5 ? { ...c, flipped: true } : c)));
+  // A deck with a test in the next 7 days: its not-yet-learned cards count as due now (cram).
+  const WEEK = 7 * 864e5;
+  const examSoon = (d, now) => { const t = Date.parse(d.examDate || ''); return t && t + 864e5 > now && t - now < WEEK; };
+  const activeCards = (decks, rnd = Math.random, now = Date.now()) => decks.filter(d => d.on !== false)
+    .flatMap(d => d.cards.map(c => {
+      let x = d.reverse && rnd() < 0.5 ? { ...c, flipped: true } : c;
+      if (examSoon(d, now) && x.box < 3 && x.due > now) x = { ...x, due: now - 1 };
+      return x;
+    }));
+  const isPaused = (st, now = Date.now()) => !!st.paused || (st.pausedUntil || 0) > now;
+  const isHard = c => (c.lapses || 0) >= 3;
   const face = c => (c.flipped ? { q: c.a, a: c.q } : { q: c.q, a: c.a });
 
   // Backup restore: accept only the shape we write.
@@ -53,10 +64,16 @@ const Store = (() => {
       && d.cards.every(c => c && typeof c.q === 'string' && typeof c.a === 'string'));
   }
 
-  async function saveReview(card, gotIt) {
+  // One write at a time in this page, so a fast double click cannot lose a review.
+  let queue = Promise.resolve();
+  const serial = fn => (queue = queue.then(fn, fn));
+
+  const saveReview = (card, gotIt) => serial(async () => {
     const { decks, stats } = await get('decks', 'stats');
-    const { flipped, ...base } = card; // "flipped" is display-only, never saved
-    const next = SRS.review(base, gotIt);
+    // Review the stored copy, not the shown one: it may be newer (edited, or reviewed in another tab).
+    const stored = decks.flatMap(d => d.cards).find(c => c.id === card.id);
+    if (!stored) return null; // card was deleted meanwhile
+    const next = SRS.review(stored, gotIt);
     for (const d of decks) d.cards = d.cards.map(c => (c.id === card.id ? next : c));
     const today = new Date().toDateString();
     const yesterday = new Date(Date.now() - 864e5).toDateString();
@@ -72,11 +89,27 @@ const Store = (() => {
     stats.history = hist;
     await set({ decks, stats });
     return next;
+  });
+
+  // Seconds of AI wait time (the marketing number: "you studied 23 minutes while waiting").
+  const addWait = ms => serial(async () => {
+    if (!(ms > 0 && ms < 10 * 60 * 1000)) return; // ignore junk and stuck tabs
+    const { stats } = await get('stats');
+    await set({ stats: { ...stats, waitMs: (stats.waitMs || 0) + ms } });
+  });
+
+  // Keep only clean numbers from a backup's stats.
+  function cleanStats(s) {
+    const d = DEFAULTS().stats, num = v => (Number.isFinite(+v) && +v >= 0 ? +v : 0);
+    if (!s || typeof s !== 'object') return d;
+    const history = {};
+    for (const [k, v] of Object.entries(s.history || {})) if (/^\d{4}-\d{2}-\d{2}$/.test(k) && v) history[k] = { n: num(v.n), right: Math.min(num(v.right), num(v.n)) };
+    return { day: typeof s.day === 'string' ? s.day : '', reviewedToday: num(s.reviewedToday), streak: num(s.streak), best: num(s.best), waitMs: num(s.waitMs), history };
   }
 
   // shortcut: Pro is a stored flag. Swap for ExtensionPay's user.paid check before store release.
   const isPro = async () => (await get('pro')).pro === true;
 
-  return { FREE, DEFAULTS, get, set, init, activeCards, face, validBackup, saveReview, isPro };
+  return { FREE, DEFAULTS, get, set, init, activeCards, examSoon, isHard, isPaused, face, validBackup, cleanStats, saveReview, addWait, isPro };
 })();
 if (typeof module !== 'undefined') module.exports = Store;

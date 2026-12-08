@@ -22,13 +22,16 @@ const Scores = (() => {
   });
   const statusOf = s => ({ state: s?.type?.state || 'pre', detail: s?.type?.shortDetail || s?.summary || s?.type?.description || '' });
 
+  // ESPN page for the game; only https espn.com links are kept.
+  const linkOf = e => { const h = (e.links || []).find(l => /^https:\/\/(www\.)?espn\.com\//.test(l?.href || ''))?.href; return h || ''; };
+
   function teamGame(league, e, leagueName) {
     const comp = e.competitions?.[0];
     const cs = comp?.competitors || [];
     const home = cs.find(c => c.homeAway === 'home') || cs[0];
     const away = cs.find(c => c.homeAway === 'away') || cs[1];
     if (!home || !away) return null;
-    return { league, leagueName, id: String(e.id), start: Date.parse(e.date) || 0, ...statusOf(e.status || comp.status), home: side(home), away: side(away) };
+    return { league, leagueName, id: String(e.id), link: linkOf(e), start: Date.parse(e.date) || 0, ...statusOf(e.status || comp.status), home: side(home), away: side(away) };
   }
 
   function raceGame(e) {
@@ -41,7 +44,7 @@ const Scores = (() => {
     const top = (pick?.competitors || []).slice().sort((a, b) => (a.order ?? 99) - (b.order ?? 99)).slice(0, 3)
       .map(c => (c.athlete?.shortName || c.athlete?.displayName || '?'));
     const session = pick?.type?.abbreviation || '';
-    return { league: 'f1', leagueName: 'F1', id: String(e.id), name: e.name || e.shortName || 'F1', session,
+    return { league: 'f1', leagueName: 'F1', id: String(e.id), link: linkOf(e), name: e.name || e.shortName || 'F1', session,
       start: Date.parse(pick?.date || e.date) || 0, state: st.state, detail: [session, st.detail].filter(Boolean).join(' · '), top };
   }
 
@@ -112,10 +115,10 @@ const Scores = (() => {
       if (!o) continue; // first time we see it: no alert
       const l = label(g);
       const started = g.state === 'in' && (o.state !== 'in' || o.session !== g.session); // F1 moves session to session
-      if (a.starts && started) out.push({ id: g.id, title: `${l.title}: started`, message: g.league === 'f1' ? g.detail : l.line });
-      else if (a.finals && o.state === 'in' && g.state === 'post') out.push({ id: g.id, title: `${l.title}: final`, message: l.line });
+      if (a.starts && started) out.push({ id: g.id, link: g.link, title: `${l.title}: started`, message: g.league === 'f1' ? g.detail : l.line });
+      else if (a.finals && o.state === 'in' && g.state === 'post') out.push({ id: g.id, link: g.link, title: `${l.title}: final`, message: l.line });
       else if (a.scores && g.state === 'in' && g.league !== 'f1' && (o.home.score !== g.home.score || o.away.score !== g.away.score))
-        out.push({ id: g.id, title: `${l.title}: score`, message: `${l.line} · ${l.detail}` });
+        out.push({ id: g.id, link: g.link, title: `${l.title}: score`, message: `${l.line} · ${l.detail}` });
     }
     return out;
   }

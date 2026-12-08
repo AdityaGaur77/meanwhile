@@ -28,7 +28,9 @@
   .teams { max-height: 220px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; margin: 6px 0 12px; columns: 2; }
   .teams label { display: block; font-size: 13.5px; break-inside: avoid; }
   .pro { background: var(--panel); }
-  details { margin-top: 10px; } summary { color: var(--soft); font-size: 13px; cursor: pointer; }
+  details { margin-top: 10px; }
+  .steps { margin: 10px 0 0; padding-left: 22px; } .steps li { margin: 4px 0; } .steps li.ok { color: var(--soft); text-decoration: line-through; }
+  .tag { font-size: 11.5px; margin-left: 8px; padding: 1px 6px; border-radius: 6px; background: var(--panel); color: var(--soft); } summary { color: var(--soft); font-size: 13px; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -36,9 +38,14 @@
   <h1>Wait Cards</h1>
   <p class="sub">A flashcard shows up while ChatGPT, Claude or Gemini is writing. Set up your cards and teams here.</p>
 
+  <section id="welcome" class="pro" hidden>
+    <div class="row" style="margin:0"><h2 style="margin:0">Get started</h2><button id="welcomeClose" style="margin-left:auto" aria-label="Hide the checklist">Hide</button></div>
+    <ol id="welcomeList" class="steps"></ol>
+  </section>
+
   <section id="make">
     <h2>Add cards</h2>
-    <p class="note">Paste anything: a Quizlet or Anki export, "question, answer" lines, or your class notes for the AI.</p>
+    <p class="note">Paste anything: a Quizlet or Anki export, "question, answer" lines, "The {{answer}} in a sentence", a friend's share code, or your class notes for the AI.</p>
     <textarea id="text" placeholder="mitosis&#9;cell division&#10;Q: Capital of Japan?&#10;A: Tokyo"></textarea>
     <div class="row">
       Save to <select id="target"></select>
@@ -53,7 +60,8 @@
   <section>
     <h2>Decks</h2>
     <div id="decks"></div>
-    <div class="row"><input type="text" id="deckName" placeholder="New deck name"><button id="addDeck">Add deck</button></div>
+    <div class="row"><input type="text" id="deckName" placeholder="New deck name" maxlength="80"><button id="addDeck">Add deck</button></div>
+    <div class="row">Ready-made deck <select id="library"></select><button id="addLibrary">Add it</button></div>
     <div class="msg" id="deckMsg"></div>
     <div id="editor"></div>
   </section>
@@ -88,7 +96,8 @@
 
   <section>
     <h2>Bubble</h2>
-    <label><input type="checkbox" id="paused"> Pause Wait Cards <span class="note">(shortcut Alt+Shift+W)</span></label><br>
+    <label><input type="checkbox" id="paused"> Pause Wait Cards <span class="note">(shortcut Alt+Shift+W)</span></label>
+    <span class="note" id="snoozed"></span> <button id="unsnooze" hidden>Wake up now</button><br>
     <label><input type="checkbox" id="stay"> Keep the card open after the AI finishes</label><br>
     <label><input type="checkbox" id="typeAnswer"> Type the answer before you see it (better for remembering)</label>
     <div class="row">Daily goal <input type="number" id="dailyGoal" min="0" max="500" style="width:70px"> cards <span class="note">(0 = no goal)</span></div>
@@ -106,6 +115,8 @@
   <section>
     <h2>Your progress</h2>
     <p id="stats"></p>
+    <div class="row"><label><input type="checkbox" id="remindOn"> Remind me every day at</label> <select id="remindHour" aria-label="Reminder time"></select>
+      <span class="note">if cards are due and the daily goal is not done</span></div>
     <div class="row"><button id="study" class="main">Study now</button><span class="note">Go through due cards without waiting for an AI (Alt+Shift+S).</span></div>
   </section>
 
@@ -132,6 +143,8 @@
 <script src="store.js"></script>
 <script src="scores.js"></script>
 <script src="sites.js"></script>
+<script src="share.js"></script>
+<script src="library.js"></script>
 <script src="ai.js"></script>
 <script src="options.js"></script>
 </body>

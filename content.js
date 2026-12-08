@@ -3,6 +3,7 @@
   const site = SITES.find(s => s.host.test(location.hostname));
   if (!site) return;
 
+  let waitStart = 0;
   let thinking = false, shown = false, hovering = false, hideTimer = 0, current = null, cards = [], settings = null;
   const revealed = new Set(); // spoiler-safe: games the user tapped to see
   const alive = () => { try { return !!chrome.runtime?.id; } catch { return false; } };
@@ -47,7 +48,7 @@
     [hidden] { display: none !important; }
   </style>
   <div class="wc" role="dialog" aria-label="Wait Cards">
-    <div class="top"><span>While you wait</span><button class="skip" title="Show another card">Skip</button><span class="goal"></span><button class="x" aria-label="Close">×</button></div>
+    <div class="top"><button class="skip" title="Show another card">Skip</button><span class="goal"></span><button class="skip snooze" title="Hide cards for 1 hour">Snooze 1h</button><button class="x" aria-label="Close">×</button></div>
     <div class="scores"></div>
     <div class="card" tabindex="0" role="button" aria-label="Flip card">
       <div class="q"></div><div class="typed" hidden></div><div class="a" hidden></div><div class="hint">Click to flip</div>
@@ -141,28 +142,34 @@
     if (!alive()) return stop();
     const st = await Store.get('decks', 'settings', 'scores', 'stats');
     settings = st.settings;
-    if (settings.paused || settings.sites?.[site.id] === false) return;
+    if (Store.isPaused(settings) || settings.sites?.[site.id] === false) return;
     chrome.runtime.sendMessage({ type: 'refreshScores' }).catch(() => {});
     cards = Store.activeCards(st.decks);
     current = SRS.nextCard(cards);
     $('.make').hidden = true;
     place(); renderCard(); renderScores(st.scores); renderGoal(st.stats);
     if (!current && !$('.scores').children.length) return;
+    waitStart = Date.now();
     show();
   }
 
   async function onEnd() {
-    if (!shown) return;
     if (!alive()) return stop();
+    if (waitStart) chrome.runtime.sendMessage({ type: 'wait', ms: Date.now() - waitStart }).catch(() => {});
+    waitStart = 0; // counted even if the bubble was closed early: the card was still shown
+    if (!shown) return;
     $('.make').hidden = !document.querySelector(site.answer);
     if (!settings?.stay) hideSoon(4000);
   }
 
+  let grading = false;
   async function grade(gotIt) {
-    if (!current || !alive()) return;
-    const done = await Store.saveReview(current, gotIt);
-    cards = cards.map(c => (c.id === done.id ? done : c));
-    current = thinking ? SRS.nextCard(cards, Date.now(), done.id) : null;
+    if (!current || grading || !alive()) return;
+    grading = true; // a double click must not count twice
+    const was = current;
+    const done = await Store.saveReview(was, gotIt).finally(() => { grading = false; });
+    cards = done ? cards.map(c => (c.id === done.id ? done : c)) : cards.filter(c => c.id !== was.id);
+    current = thinking ? SRS.nextCard(cards, Date.now(), was.id) : null;
     renderCard();
     renderGoal((await Store.get('stats')).stats);
     if (!thinking) hideSoon(1200);
@@ -177,6 +184,12 @@
   $('.again').addEventListener('click', () => grade(false));
   $('.skip').addEventListener('click', () => { if (current) { current = SRS.nextCard(cards, Date.now(), current.id); renderCard(); } });
   $('.x').addEventListener('click', hide);
+  $('.snooze').addEventListener('click', async () => {
+    hide();
+    if (!alive()) return;
+    const { settings: st } = await Store.get('settings');
+    await Store.set({ settings: { ...st, pausedUntil: Date.now() + 3600e3 } });
+  });
   $('.make').addEventListener('click', () => {
     const all = document.querySelectorAll(site.answer);
     const text = (all[all.length - 1]?.innerText || '').slice(0, 12000);

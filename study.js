@@ -36,14 +36,23 @@ function flip() {
   $('got').focus();
 }
 
+let grading = false;
 async function grade(gotIt) {
-  if (!current || $('a').hidden) return;
-  await Store.saveReview(current, gotIt);
+  if (!current || $('a').hidden || grading) return;
+  grading = true; // a double key press must not count twice
+  try { await Store.saveReview(current, gotIt); } finally { grading = false; }
   done++; if (gotIt) right++;
   if (!gotIt) queue.push({ ...current }); // see it again this session
   next();
 }
 
+function speak() {
+  if (!current || !('speechSynthesis' in window)) return;
+  const f = Store.face(current);
+  speechSynthesis.cancel();
+  speechSynthesis.speak(new SpeechSynthesisUtterance($('a').hidden ? f.q : `${f.q}. ${f.a}`));
+}
+$('speak').onclick = speak;
 $('card').onclick = flip;
 $('type').onsubmit = e => {
   e.preventDefault();
@@ -62,6 +71,7 @@ document.addEventListener('keydown', e => {
   if (e.key === ' ') { e.preventDefault(); flip(); }
   if (e.key === '1') grade(false);
   if (e.key === '2') grade(true);
+  if (e.key === 'r' || e.key === 'R') speak();
 });
 $('deck').onchange = build;
 
