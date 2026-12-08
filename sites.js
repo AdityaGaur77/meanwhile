@@ -3,8 +3,9 @@
 const SITES = [
   {
     id: 'chatgpt', host: /(^|\.)chatgpt\.com$|^chat\.openai\.com$/,
-    stop: ['button[data-testid="stop-button"]', 'button[aria-label*="stop streaming" i]'],
-    answer: '[data-message-author-role="assistant"]',
+    // Checked live on Dec 7 2026: a turn is data-talvt-turn-state="in_progress" and the button is "Stop".
+    stop: ['[data-talvt-turn-state="in_progress"]', 'button[aria-label="Stop"]', 'button[data-testid="stop-button"]', 'button[aria-label*="stop streaming" i]'],
+    answer: '[data-conversation-role="assistant"], [data-message-author-role="assistant"]',
   },
   {
     id: 'claude', host: /(^|\.)claude\.ai$/,
