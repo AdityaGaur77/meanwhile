@@ -6,14 +6,20 @@
 <style>
   :root { --ink: #1d1f23; --soft: #6a707a; --line: #d9dce1; --bg: #fff; --panel: #f6f7f9; --accent: #2f6fed; }
   @media (prefers-color-scheme: dark) { :root { --ink: #eceef1; --soft: #9aa1ab; --line: #3a3e45; --bg: #17181b; --panel: #202226; } }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font, system-ui, sans-serif); }
   main { max-width: 760px; margin: 0 auto; padding: 32px 20px 80px; }
   h1 { font-size: 24px; margin: 0 0 4px; } h2 { font-size: 17px; margin: 0 0 12px; }
   .sub { color: var(--soft); margin: 0 0 28px; }
   section { border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 18px; }
   .note { color: var(--soft); font-size: 13px; }
-  .msg { font-size: 13px; margin-top: 8px; min-height: 1em; } .msg.err { color: #c2261b; }
+  .msg { font-size: 13px; margin-top: 8px; min-height: 1em; } .msg.err { color: var(--bad, #c2261b); }
   button { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  .themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+  .themes button { text-align: left; padding: 8px; border-radius: 10px; border: 2px solid transparent; outline: 1px solid var(--line); }
+  .themes button[aria-checked=true] { border-color: var(--accent, #2f6fed); }
+  .themes .sw { display: block; height: 22px; border-radius: 6px; margin: 4px 0 6px; }
+  .themes .nm { display: block; font-size: 13px; font-weight: 600; }
+  .themes .tg { display: block; font-size: 11px; opacity: .8; }
   button.main { background: var(--ink); color: var(--bg); border-color: var(--ink); }
   input[type=text], input[type=password], select, textarea { font: inherit; font-size: 14px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
   textarea { width: 100%; box-sizing: border-box; min-height: 120px; resize: vertical; }
@@ -103,10 +109,9 @@
     <div class="row">Daily goal <input type="number" id="dailyGoal" min="0" max="500" style="width:70px"> cards <span class="note">(0 = no goal)</span></div>
     <div class="row">Corner <select id="corner">
       <option value="br">Bottom right</option><option value="bl">Bottom left</option><option value="tr">Top right</option><option value="tl">Top left</option></select>
-      Theme <select id="theme">
-      <option value="auto">Match my computer</option><option value="light">Light</option><option value="dark">Dark</option>
-      <option value="chalk">Chalkboard (Pro, soon)</option><option value="court">Court (Pro, soon)</option><option value="night">Night game (Pro, soon)</option></select>
     </div>
+    <p class="note" style="margin-bottom:4px">Colors (for the card, popup, study page and this page):</p>
+    <div id="themes" class="themes" role="radiogroup" aria-label="Colors"></div>
     <div class="msg" id="bubbleMsg"></div>
     <p class="note" style="margin-bottom:4px">Show cards on:</p>
     <div id="sites" class="leagues"></div>
@@ -132,7 +137,7 @@
   <section class="pro">
     <h2>Wait Cards Pro (coming soon)</h2>
     <p id="proStatus"></p>
-    <p class="note">Free: 3 decks, F1 plus one more league, import and copy-prompt, study page, type-the-answer, spoiler-safe scores. Pro: unlimited decks, all leagues and teams, AI card maker with your own AI, score alerts, extra themes, 30-day stats.</p>
+    <p class="note">Free: 3 decks, F1 plus one more league, import and copy-prompt, study page, type-the-answer, spoiler-safe scores. Pro: unlimited decks, all leagues and teams, AI card maker with your own AI, score alerts, 8 extra color schemes, 30-day stats.</p>
   </section>
 </main>
 <script src="srs.js"></script>
@@ -143,6 +148,7 @@
 <script src="share.js"></script>
 <script src="library.js"></script>
 <script src="ai.js"></script>
+<script src="themes.js"></script>
 <script src="options.js"></script>
 </body>
 </html>

@@ -1,5 +1,6 @@
 // Study page: go through due cards without waiting for an AI.
 const $ = id => document.getElementById(id);
+Themes.paintPage();
 let decks, settings, queue = [], current = null, done = 0, right = 0;
 
 function build() {

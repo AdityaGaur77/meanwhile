@@ -1,4 +1,5 @@
 const $ = id => document.getElementById(id);
+Themes.paintPage();
 
 (async () => {
   const { decks, settings, stats, scores } = await Store.get('decks', 'settings', 'stats', 'scores');

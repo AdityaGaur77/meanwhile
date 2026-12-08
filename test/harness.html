@@ -34,5 +34,6 @@
   document.getElementById('go').onclick = () => { const b = document.createElement('button'); b.id = 'stop'; b.textContent = 'Stop'; document.body.append(b); };
   document.getElementById('end').onclick = () => { document.getElementById('stop')?.remove(); document.getElementById('chat').insertAdjacentHTML('beforeend', '<p class="answer">Mitochondria make ATP.</p>'); };
 </script>
+<script src="../themes.js"></script>
 <script src="../content.js"></script>
 </body></html>

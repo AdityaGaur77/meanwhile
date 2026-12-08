@@ -6,7 +6,7 @@
 <style>
   :root { --ink: #1d1f23; --soft: #6a707a; --line: #d9dce1; --bg: #fff; --card: #f6f7f9; --ok: #1a7f45; --bad: #c2261b; }
   @media (prefers-color-scheme: dark) { :root { --ink: #eceef1; --soft: #9aa1ab; --line: #3a3e45; --bg: #17181b; --card: #202226; --ok: #4cc38a; --bad: #ff7a6e; } }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--font, system-ui, sans-serif); }
   main { max-width: 620px; margin: 0 auto; padding: 40px 20px; }
   header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 20px; }
   h1 { font-size: 20px; margin: 0; } .left { color: var(--soft); font-size: 14px; } select { margin-left: auto; font: inherit; font-size: 14px; }
@@ -37,6 +37,7 @@
 </main>
 <script src="srs.js"></script>
 <script src="store.js"></script>
+<script src="themes.js"></script>
 <script src="study.js"></script>
 </body>
 </html>

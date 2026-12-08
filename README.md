@@ -17,7 +17,7 @@ No account, no server. Your cards stay in your browser. Plain JavaScript, Manife
 ## Features
 - Card bubble on ChatGPT, Claude, Gemini, Perplexity, Copilot, DeepSeek, Grok and Le Chat (turn each on/off).
   Checked by hand on Dec 7 2026 on all of them except Copilot, which moved to copilot.com and needs a recheck.
-- Type-the-answer mode, Skip, daily goal ("7/20 today"), 4 corners, 6 themes (3 come with Pro).
+- Type-the-answer mode, Skip, daily goal ("7/20 today"), 4 corners, 12 color schemes plus "match my computer" (8 come with Pro). The colors apply to the card, popup, study page and settings.
 - "Both ways" decks: sometimes the answer side shows first.
 - Study page (Alt+Shift+S): due cards without waiting, Space flips, 1 = Again, 2 = Got it.
 - Due-card count on the toolbar icon. Alt+Shift+W pauses.
@@ -52,6 +52,7 @@ No account, no server. Your cards stay in your browser. Plain JavaScript, Manife
 | `ai.js` | AI providers for making cards |
 | `study.html/js` | Study page |
 | `store.js` | Saved data, free limits, `isPro()` |
+| `themes.js` | Color schemes (free and Pro) |
 | `background.js` | Score refresh (1 min while your game is live, else 15 min), alerts, reminder, badge |
 | `share.js` | Deck share codes |
 | `library.js` | Ready-made decks |

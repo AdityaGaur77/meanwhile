@@ -4,7 +4,7 @@
   if (!site) return;
 
   let waitStart = 0;
-  let thinking = false, shown = false, hovering = false, hideTimer = 0, current = null, cards = [], settings = null;
+  let thinking = false, shown = false, hovering = false, hideTimer = 0, current = null, cards = [], settings = null, pro = false;
   const revealed = new Set(); // spoiler-safe: games the user tapped to see
   const alive = () => { try { return !!chrome.runtime?.id; } catch { return false; } };
 
@@ -16,14 +16,10 @@
   root.innerHTML = `
   <style>
     :host { all: initial; }
-    .wc { --bg:#fff; --ink:#1d1f23; --soft:#6a707a; --line:#d9dce1; --panel:#f3f4f6; --card:#f8f8fa; --btn:#1d1f23; --btnInk:#fff; --ok:#1a7f45; --bad:#c2261b;
-      width: 300px; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink);
+    .wc { --bg:#fff; --ink:#1d1f23; --soft:#6a707a; --line:#d9dce1; --panel:#f3f4f6; --card:#f8f8fa; --btn:#1d1f23; --btn-ink:#fff; --accent:#2f6fed; --ok:#1a7f45; --bad:#c2261b;
+      width: 300px; font: 14px/1.4 var(--font, system-ui, sans-serif); color: var(--ink);
       background: var(--bg); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.14);
       overflow: hidden; opacity: 0; transform: translateY(8px); transition: opacity .18s, transform .18s; }
-    .wc.dark { --bg:#202226; --ink:#eceef1; --soft:#9aa1ab; --line:#3a3e45; --panel:#2a2d33; --card:#2a2d33; --btn:#eceef1; --btnInk:#1d1f23; --ok:#4cc38a; --bad:#ff7a6e; }
-    .wc.chalk { --bg:#1f3a2e; --ink:#f1efe6; --soft:#b9c7bd; --line:#35574a; --panel:#284a3b; --card:#284a3b; --btn:#f1efe6; --btnInk:#1f3a2e; --ok:#9be0b4; --bad:#ffb4a8; }
-    .wc.court { --bg:#fff7ed; --ink:#3b2412; --soft:#8a6a52; --line:#f0d6bd; --panel:#fde8d4; --card:#fdeedd; --btn:#c2410c; --btnInk:#fff; --ok:#15803d; --bad:#b91c1c; }
-    .wc.night { --bg:#0f1a33; --ink:#e7ecf7; --soft:#93a1bf; --line:#233457; --panel:#17264a; --card:#17264a; --btn:#7aa2ff; --btnInk:#0f1a33; --ok:#6ee7a8; --bad:#ff8f8f; }
     .wc.on { opacity: 1; transform: none; }
     .top { display: flex; align-items: center; gap: 8px; padding: 8px 12px 0; font-size: 12px; color: var(--soft); }
     .top .goal { margin-left: auto; }
@@ -34,7 +30,7 @@
     .row .t { color: var(--soft); font-size: 11.5px; } .live { color: var(--bad) !important; font-weight: 600; }
     .row.hidden b { cursor: pointer; color: var(--soft); font-weight: 500; }
     .card { margin: 8px 12px; padding: 14px; min-height: 64px; border-radius: 10px; background: var(--card); cursor: pointer; outline: none; }
-    .card:focus-visible, input:focus-visible, button:focus-visible { box-shadow: 0 0 0 2px #2f6fed; outline: none; }
+    .card:focus-visible, input:focus-visible, button:focus-visible { box-shadow: 0 0 0 2px var(--accent); outline: none; }
     .q { font-weight: 600; white-space: pre-wrap; } .a { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); white-space: pre-wrap; }
     .hint { margin-top: 6px; font-size: 11.5px; color: var(--soft); }
     .typed { margin-top: 6px; font-size: 12.5px; } .typed.ok { color: var(--ok); } .typed.no { color: var(--bad); }
@@ -42,7 +38,7 @@
     .type input { flex: 1; min-width: 0; font: inherit; font-size: 13.5px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
     .grade { display: flex; gap: 8px; padding: 0 12px 12px; }
     button.b { flex: 1; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 7px; font: inherit; cursor: pointer; }
-    .grade .got { background: var(--btn); color: var(--btnInk); border-color: var(--btn); }
+    .grade .got { background: var(--btn); color: var(--btn-ink); border-color: var(--btn); }
     .make { display: block; width: calc(100% - 24px); margin: 0 12px 12px; font-size: 12.5px; }
     .skip { border: 0; background: none; color: var(--soft); font: inherit; font-size: 12px; cursor: pointer; padding: 0; }
     [hidden] { display: none !important; }
@@ -63,9 +59,7 @@
   function place() {
     const c = settings?.corner || 'br';
     host.style.cssText = `position:fixed;z-index:2147483646;${c[0] === 't' ? 'top:72px' : 'bottom:110px'};${c[1] === 'l' ? 'left:20px' : 'right:20px'};`;
-    const t = settings?.theme || 'auto';
-    const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-    wc.className = 'wc' + (dark ? ' dark' : '') + (['chalk', 'court', 'night'].includes(t) ? ' ' + t : '') + (shown ? ' on' : '');
+    Themes.apply(wc, settings?.theme || 'auto', pro, Themes.prefersDark());
   }
 
   function show() {
@@ -142,6 +136,7 @@
     if (!alive()) return stop();
     const st = await Store.get('decks', 'settings', 'scores', 'stats');
     settings = st.settings;
+    pro = await Store.isPro();
     if (Store.isPaused(settings) || settings.sites?.[site.id] === false) return;
     chrome.runtime.sendMessage({ type: 'refreshScores' }).catch(() => {});
     cards = Store.activeCards(st.decks);

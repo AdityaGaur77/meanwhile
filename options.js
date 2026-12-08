@@ -1,4 +1,5 @@
 const $ = id => document.getElementById(id);
+Themes.paintPage();
 function h(tag, props = {}, ...kids) {
   const el = Object.assign(document.createElement(tag), props);
   for (const k of kids.flat()) if (k != null) el.append(k);
@@ -334,7 +335,8 @@ $('saveAi').onclick = async () => {
 function renderBubble() {
   const st = state.settings;
   $('paused').checked = st.paused; $('stay').checked = st.stay; $('typeAnswer').checked = st.typeAnswer;
-  $('dailyGoal').value = st.dailyGoal; $('corner').value = st.corner; $('theme').value = st.theme;
+  $('dailyGoal').value = st.dailyGoal; $('corner').value = st.corner;
+  renderThemes();
   $('spoilerSafe').checked = st.spoilerSafe;
   $('alertsOn').checked = st.alerts.on;
   for (const el of document.querySelectorAll('[data-alert]')) el.checked = st.alerts[el.dataset.alert];
@@ -350,12 +352,23 @@ bindSetting('paused', 'paused'); bindSetting('stay', 'stay'); bindSetting('typeA
 bindSetting('dailyGoal', 'dailyGoal', el => Math.max(0, Math.min(500, parseInt(el.value, 10) || 0)));
 bindSetting('corner', 'corner', el => el.value);
 $('unsnooze').onclick = () => patchSettings({ pausedUntil: 0 }).then(renderBubble);
-$('theme').onchange = async e => {
-  if (['chalk', 'court', 'night'].includes(e.target.value) && !(await Store.isPro())) {
-    e.target.value = state.settings.theme; return say('bubbleMsg', 'That theme comes with Pro (coming soon).', true);
-  }
-  say('bubbleMsg', ''); patchSettings({ theme: e.target.value });
-};
+// Each choice is a small sample drawn in its own colors. Pro ones show but do not save without Pro.
+async function renderThemes() {
+  const pro = await Store.isPro(), cur = state.settings.theme;
+  $('themes').replaceChildren(...Themes.CHOICES.map(id => {
+    const t = Themes.LIST[Themes.effective(id, true, Themes.prefersDark())], v = t.v, locked = Themes.isPro(id) && !pro;
+    const b = h('button', { type: 'button', role: 'radio', ariaChecked: String(id === cur), title: locked ? 'Comes with Pro (coming soon)' : '',
+      style: `background:${v.bg};color:${v.ink};font-family:${t.font}`, onclick: () => pickTheme(id, locked) },
+      h('span', { className: 'nm' }, Themes.nameOf(id)),
+      h('span', { className: 'sw', style: `background:linear-gradient(90deg,${v.card} 0 55%,${v.btn} 55% 80%,${v.accent} 80%)` }),
+      h('span', { className: 'tg' }, locked ? 'Pro · soon' : id === 'auto' ? 'Light or dark' : 'Free'));
+    return b;
+  }));
+}
+function pickTheme(id, locked) {
+  if (locked) return say('bubbleMsg', `${Themes.nameOf(id)} comes with Pro (coming soon).`, true);
+  say('bubbleMsg', ''); patchSettings({ theme: id }).then(renderThemes);
+}
 const saveRemind = () => patchSettings({ remind: { on: $('remindOn').checked, hour: Math.max(0, Math.min(23, parseInt($('remindHour').value, 10) || 0)) } });
 $('remindOn').onchange = saveRemind; $('remindHour').onchange = saveRemind;
 $('remindHour').replaceChildren(...Array.from({ length: 24 }, (_, i) => h('option', { value: i, textContent: new Date(2000, 0, 1, i).toLocaleTimeString([], { hour: 'numeric' }) })));
