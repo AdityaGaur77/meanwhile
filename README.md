@@ -4,15 +4,20 @@ A Chrome extension that turns AI wait time into study time. While ChatGPT, Claud
 a flashcard pops up in the corner. **Sports Corner** shows live scores for your teams in the same bubble
 (F1, NBA, NFL, Premier League, Champions League, MLS, cricket).
 
-## Try it
-1. Open `chrome://extensions`, turn on **Developer mode**.
-2. Click **Load unpacked** and pick this folder.
-3. The settings page opens. Pick your sports and teams.
-4. Go to chatgpt.com, claude.ai or gemini.google.com and ask something long. A card shows while it writes.
+No account, no server. Your cards stay in your browser. Plain JavaScript, Manifest V3, no build step.
+
+## Install (from source)
+1. Download this repo: **Code → Download ZIP** and unzip it, or
+   `git clone https://github.com/AdityaGaur77/wait-cards.git`
+2. Open `chrome://extensions`, turn on **Developer mode**.
+3. Click **Load unpacked** and pick the `wait-cards` folder.
+4. The settings page opens. Pick your sports and teams.
+5. Go to chatgpt.com, claude.ai or gemini.google.com and ask something long. A card shows while it writes.
 
 ## Features
 - Card bubble on ChatGPT, Claude, Gemini, Perplexity, Copilot, DeepSeek, Grok and Le Chat (turn each on/off).
-- Type-the-answer mode, Skip, daily goal ("7/20 today"), 4 corners, 6 themes (3 are Pro).
+  Checked by hand on Dec 7 2026 on all of them except Copilot, which moved to copilot.com and needs a recheck.
+- Type-the-answer mode, Skip, daily goal ("7/20 today"), 4 corners, 6 themes (3 come with Pro).
 - "Both ways" decks: sometimes the answer side shows first.
 - Study page (Alt+Shift+S): due cards without waiting, Space flips, 1 = Again, 2 = Got it.
 - Due-card count on the toolbar icon. Alt+Shift+W pauses.
@@ -47,7 +52,9 @@ a flashcard pops up in the corner. **Sports Corner** shows live scores for your 
 | `ai.js` | AI providers for making cards |
 | `study.html/js` | Study page |
 | `store.js` | Saved data, free limits, `isPro()` |
-| `background.js` | Score refresh (1 min while your game is live, else 30 min) |
+| `background.js` | Score refresh (1 min while your game is live, else 15 min), alerts, reminder, badge |
+| `share.js` | Deck share codes |
+| `library.js` | Ready-made decks |
 
 ## Release
 `powershell -File pack.ps1` makes `dist\wait-cards-<version>.zip` for the Chrome Web Store.
@@ -57,8 +64,15 @@ a flashcard pops up in the corner. **Sports Corner** shows live scores for your 
 `npm test` (Node 18+, no installs, 25 tests). `test/harness.html` is a fake AI page for checking the bubble:
 run `python -m http.server 8765` here and open `http://127.0.0.1:8765/test/harness.html`.
 
-## Before the Chrome Web Store
-- Pro is locked as "coming soon" (`PRO_READY = false` in `store.js`). To sell it: set up ExtensionPay
-  (needs an adult's Stripe account), make `isPro()` use its paid check, and remove "coming soon" from the texts.
-- Check the selectors in `sites.js` on every site while signed in. Perplexity, Copilot, DeepSeek, Grok and
-  Le Chat are not checked yet.
+## Free and Pro
+Everything above is free except the items marked Pro. **Pro is coming soon** and is locked for now
+(`PRO_READY = false` in `store.js`). To turn it on: set up ExtensionPay, make `isPro()` use its paid
+check, and remove "coming soon" from the texts.
+
+## Privacy
+See [PRIVACY.md](PRIVACY.md). Short version: nothing is collected. Scores come from ESPN's public feed.
+AI card making sends your chosen text only to the AI you pick, with your own key.
+
+## When a site stops showing cards
+AI sites change their page code often. Open the site, start a long answer, and find what marks
+"still writing" (usually a **Stop** button). Put that selector in `sites.js`.
