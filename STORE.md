@@ -1,6 +1,6 @@
 # Chrome Web Store listing (copy-paste)
 
-**Name:** Wait Cards: study while AI thinks
+**Name:** Meanwhile: flashcards while your AI thinks
 
 **Short description (132 characters max):**
 A flashcard pops up while ChatGPT, Claude or Gemini writes its answer, so you study during the wait. Live sports scores too.
@@ -12,7 +12,7 @@ Turn the time you wait for an AI chatbot's answer into study time, by showing a 
 choose, your teams' live scores) while the AI is writing.
 
 **Long description:**
-You wait for ChatGPT many times a day. Wait Cards puts one flashcard in the corner during that wait.
+You wait for ChatGPT many times a day. Meanwhile puts one flashcard in the corner during that wait.
 Flip it, mark it "Got it" or "Again", and keep going. Cards you know come back less often (1, 3, 7, then
 21 days). Cards you miss come back in 10 minutes.
 
@@ -20,7 +20,7 @@ Make cards your way:
 - Type them, or paste a Quizlet or Anki export
 - Paste notes and let AI write the cards (your own Gemini, OpenAI or Claude key, Chrome's built-in AI,
   Ollama, or just paste a prompt into your own ChatGPT)
-- Right-click any text on the web and choose "Make Wait Cards"
+- Right-click any text on the web and choose "Make cards"
 - Add a ready-made deck: world capitals, periodic table, Spanish, SAT words, sports rules
 - Get a deck from a friend with a share code
 
@@ -41,7 +41,7 @@ score alerts, 8 extra color schemes, 30-day stats.
 - storage: save your cards and settings on your computer.
 - alarms: check scores and show the daily reminder.
 - notifications: score alerts and the daily reminder, only if you turn them on.
-- contextMenus: the right-click "Make Wait Cards" item.
+- contextMenus: the right-click "Make cards" item.
 - Site access to AI chat sites: see when the AI is writing, to show a card. Chats are not read or saved.
 - Site access to ESPN: get live scores.
 - Site access to extensionpay.com: the Pro payment and free-trial pages (ExtensionPay, Stripe) tell the extension when you have paid.

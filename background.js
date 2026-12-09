@@ -1,7 +1,7 @@
 importScripts('srs.js', 'store.js', 'scores.js', 'ExtPay.js');
 
 // Payments: ExtensionPay (Stripe). This id must match the extension registered at extensionpay.com.
-const EXTPAY_ID = 'wait-cards';
+const EXTPAY_ID = 'meanwhile';
 ExtPay(EXTPAY_ID).startBackground();
 const pay = () => ExtPay(EXTPAY_ID); // a fresh handle inside callbacks, as ExtPay's docs say for service workers
 
@@ -86,7 +86,7 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   chrome.alarms.create('badge', { periodInMinutes: 10 });
   chrome.alarms.create('pro', { periodInMinutes: 360 });
   syncPro();
-  chrome.contextMenus.removeAll(() => chrome.contextMenus.create({ id: 'add-selection', title: 'Make Wait Cards from "%s"', contexts: ['selection'] }));
+  chrome.contextMenus.removeAll(() => chrome.contextMenus.create({ id: 'add-selection', title: 'Make cards from "%s"', contexts: ['selection'] }));
   refreshScores(true); updateBadge(); scheduleReminder();
   if (reason === 'install') chrome.runtime.openOptionsPage();
 });

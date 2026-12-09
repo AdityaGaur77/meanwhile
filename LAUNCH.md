@@ -1,4 +1,4 @@
-# How to launch Wait Cards
+# How to launch Meanwhile
 
 Do the parts in order. Each one needs the one before it.
 
@@ -22,9 +22,8 @@ ExtensionPay takes the payment, and Stripe moves the money to your bank.
 Stripe needs an adult, so do this part with your dad, on his Stripe account.
 
 1. Go to https://extensionpay.com and sign up.
-2. Click **Add extension**. For the extension id, type `wait-cards` exactly.
-   - If that id is taken, pick another one (for example `wait-cards-app`).
-     Then open `background.js`, find `const EXTPAY_ID = 'wait-cards';` and change it to the new id.
+2. Click **Add extension**. For the extension id, type `meanwhile` exactly.
+   - If that id is taken, pick another one (for example `meanwhile-cards`). Then put that same id in `background.js`, on the line `const EXTPAY_ID = ...`.
 3. Connect Stripe when ExtensionPay asks. Your dad signs in to Stripe, or makes a Stripe account
    (it asks for his name, birthday, bank account and tax number).
 4. Add the prices. Suggested:
@@ -35,7 +34,7 @@ Stripe needs an adult, so do this part with your dad, on his Stripe account.
    7 days from the day the trial starts.
 6. Test it before going live:
    - Reload the extension (Part 1, step 3).
-   - Open its settings, scroll to **Wait Cards Pro** and click **Start free trial**.
+   - Open its settings, scroll to **Meanwhile Pro** and click **Start free trial**.
    - Enter your email on the ExtensionPay page. Back in settings, the Pro box should say
      "Free trial: 7 days left". If it does not, click **Check again**.
    - For a test payment, use ExtensionPay's test mode with Stripe's test card `4242 4242 4242 4242`
@@ -48,7 +47,7 @@ Stripe needs an adult, so do this part with your dad, on his Stripe account.
    so if you are younger, use your dad's account (he can add you later).
 3. Pay the one-time fee of $5.
 4. Turn on 2-step verification for that Google account. The store asks for it.
-5. Fill in the account page: publisher name (for example "Wait Cards") and a contact email.
+5. Fill in the account page: publisher name (for example "Meanwhile") and a contact email.
 6. Because Pro costs money, the store asks if you are a **trader**. Pick yes. It then asks for
    an address and a phone number, which the store shows on the listing in some countries.
 
@@ -60,7 +59,7 @@ Stripe needs an adult, so do this part with your dad, on his Stripe account.
    cd C:\Users\adity\Projects\wait-cards; powershell -File pack.ps1
    ```
 
-   It makes `dist\wait-cards-1.3.0.zip`.
+   It makes `dist\meanwhile-1.3.0.zip`.
 2. In the developer console, click **New item** and upload that zip.
 3. **Store listing** tab. Copy the text from `STORE.md`:
    - Name, short description, long description.
@@ -77,7 +76,7 @@ Stripe needs an adult, so do this part with your dad, on his Stripe account.
    - Permission reasons: copy them from `STORE.md`, one per permission.
    - Remote code: **No**.
    - Data use: tick **Personally identifiable information** (the email for the trial and payments)
-     and **Financial and payment information** (taken by ExtensionPay and Stripe, not stored by Wait Cards).
+     and **Financial and payment information** (taken by ExtensionPay and Stripe, not stored by Meanwhile).
      Leave the rest unticked.
    - Tick the three statements (no selling data, no unrelated use, no credit checks).
    - Privacy policy URL: https://adityagaur77.github.io/wait-cards/privacy.html

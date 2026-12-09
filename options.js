@@ -247,7 +247,7 @@ $('ai').onclick = async () => {
   finally { $('ai').disabled = false; }
 };
 
-// "Make cards from this answer" (bubble) and right-click "Make Wait Cards" put text here.
+// "Make cards from this answer" (bubble) and right-click "Make cards" put text here.
 async function takePending() {
   const { pendingText } = await chrome.storage.local.get('pendingText');
   if (!pendingText) return;
@@ -439,7 +439,7 @@ $('restore').onchange = async e => {
     editing = null;
     renderDecks(); renderTargets(); renderStats();
     say('backupMsg', `Restored ${decks.length} decks.`);
-  } catch { say('backupMsg', 'That file is not a Wait Cards backup.', true); }
+  } catch { say('backupMsg', 'That file is not a Meanwhile backup.', true); }
 };
 
 async function renderPro() {

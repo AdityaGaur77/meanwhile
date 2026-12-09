@@ -3,8 +3,8 @@ const Store = (() => {
   const FREE = { decks: 3, extraLeagues: 1 }; // free: F1 + one more league
 
   const starter = () => [
-    ['How do I add my own cards?', 'Click the Wait Cards icon, then "Manage cards and teams". Type cards in, import them from Quizlet or Anki, or have AI make them.'],
-    ['When does a Wait Card show up?', 'While ChatGPT, Claude or Gemini is writing an answer.'],
+    ['How do I add my own cards?', 'Click the Meanwhile icon, then "Manage cards and teams". Type cards in, import them from Quizlet or Anki, or have AI make them.'],
+    ['When does a card show up?', 'While ChatGPT, Claude or Gemini is writing an answer.'],
     ['What does "Again" do?', 'The card comes back in 10 minutes. "Got it" pushes it to 1, 3, 7, then 21 days.'],
     ['Powerhouse of the cell?', 'Mitochondria'],
   ].map(([q, a]) => SRS.newCard(q, a));

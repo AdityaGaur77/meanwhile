@@ -5,7 +5,7 @@ primary_target: "docs/index.html"
 related_targets: []
 ---
 
-# Surface: docs/index.html (Wait Cards landing page)
+# Surface: docs/index.html (Meanwhile landing page)
 
 Mode: persuade. Visitor: anyone who uses an AI chat daily. Action: install the extension (install buttons; GitHub until STORE_URL is set). Proof: the working demo only; no reviews, counts or quotes.
 Constraints: static HTML on GitHub Pages, no build; plain friendly copy; reduced motion respected; real prices only as suggested in PRODUCT.md.

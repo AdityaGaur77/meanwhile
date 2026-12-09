@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- Source for the share and store images. Screenshot at 1200x630 (og), 1400x560 (marquee), 440x280 (small). -->
+<html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="../docs/site.css">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 5vw; padding: 0 6vw; box-sizing: border-box; }
+  .brand { font-size: 4.4vw; gap: 1vw; margin-bottom: 2.5vw; }
+  .brand img { width: 4.6vw; height: 4.6vw; }
+  h1 { font-size: 8.4vw; color: #fff; line-height: .88; }
+  .tk { background: var(--yellow); color: var(--ink); border-radius: 1vw; padding: 2.2vw 2.4vw; outline: 1px solid rgba(26, 23, 23, .3); outline-offset: -.6vw; transform: rotate(2.5deg); filter: drop-shadow(0 1.6vw 1.6vw rgba(60, 0, 0, .4)); font-size: 2vw; }
+  .tk .top { display: flex; justify-content: space-between; font: 800 2vw/1 var(--display); margin-bottom: 1.2vw; }
+  .tk .q { font-weight: 700; font-size: 2.6vw; line-height: 1.25; padding-bottom: 1.4vw; }
+  .tk .a { border-top: .25vw dashed rgba(26, 23, 23, .45); padding-top: 1.2vw; font: 700 2.4vw/1.2 var(--hand); color: var(--ink-soft); }
+  .small body, body.small { grid-template-columns: 1fr; padding: 0 7vw; }
+  body.small .tk { display: none; }
+  body.small h1 { font-size: 15vw; }
+  body.small .brand { font-size: 8vw; } body.small .brand img { width: 8vw; height: 8vw; }
+</style></head>
+<body>
+  <div>
+    <div class="brand"><img src="../docs/icon128.png" alt="">Meanwhile</div>
+    <h1>Study while the AI thinks.</h1>
+  </div>
+  <div class="tk">
+    <div class="top"><span>Meanwhile</span><span>3/20 today</span></div>
+    <div class="q">Capital of Australia?</div>
+    <div class="a">Tear here to see the answer</div>
+  </div>
+<script>if (innerWidth < 600) document.body.classList.add('small');</script>
+</body></html>

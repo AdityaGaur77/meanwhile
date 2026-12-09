@@ -1,4 +1,4 @@
-# Wait Cards
+# Meanwhile
 
 A Chrome extension that turns AI wait time into study time. While ChatGPT, Claude or Gemini is writing,
 a flashcard pops up in the corner. **Sports Corner** shows live scores for your teams in the same bubble
@@ -21,7 +21,7 @@ No account, no server. Your cards stay in your browser. Plain JavaScript, Manife
 - "Both ways" decks: sometimes the answer side shows first.
 - Study page (Alt+Shift+S): due cards without waiting, Space flips, 1 = Again, 2 = Got it.
 - Due-card count on the toolbar icon. Alt+Shift+W pauses.
-- Right-click selected text on any page → "Make Wait Cards from …".
+- Right-click selected text on any page → "Make cards from …".
 - Sports Corner: 18 leagues. Racing (F1, IndyCar), basketball (NBA, WNBA, college), football (NFL, college),
   soccer (Premier League, La Liga, Bundesliga, Serie A, Ligue 1, Champions League, MLS, NWSL), MLB, NHL, cricket.
   Pick teams, how many games (1–5), which games (live / next / recent results), short or full team names,
@@ -63,7 +63,7 @@ No account, no server. Your cards stay in your browser. Plain JavaScript, Manife
 | `library.js` | Ready-made decks |
 
 ## Release
-`powershell -File pack.ps1` makes `dist\wait-cards-<version>.zip` for the Chrome Web Store.
+`powershell -File pack.ps1` makes `dist\meanwhile-<version>.zip` for the Chrome Web Store.
 `STORE.md` has the listing text and permission reasons. `PRIVACY.md` is the privacy policy (host it and link it).
 
 ## Tests

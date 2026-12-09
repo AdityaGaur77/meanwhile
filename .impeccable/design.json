@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-09T05:09:08+00:00",
-  "title": "Design System: Wait Cards",
+  "title": "Design System: Meanwhile",
   "extensions": {
     "colorMeta": {
       "dispenser-red": {
@@ -743,7 +743,7 @@
       "kind": "button",
       "refersTo": "button-ticket",
       "description": "Primary install action, a yellow ticket with a perforated tag.",
-      "html": "<a class=\"ds-pull\" href=\"#\"><span>Install Wait Cards</span><small>Free</small></a>",
+      "html": "<a class=\"ds-pull\" href=\"#\"><span>Install Meanwhile</span><small>Free</small></a>",
       "css": ".ds-pull{display:inline-flex;align-items:stretch;text-decoration:none;color:#1a1717;background:#ffd84a;font:800 26px/1 \"Big Shoulders\",\"Arial Narrow\",sans-serif;border-radius:6px;filter:drop-shadow(0 10px 12px rgba(60,0,0,.35));transition:transform .25s cubic-bezier(.16,1,.3,1),filter .25s}.ds-pull span{padding:17px 22px}.ds-pull small{display:grid;place-items:center;padding:0 16px;font:700 15px/1 \"Atkinson\",system-ui,sans-serif;border-left:2px dashed rgba(26,23,23,.45)}.ds-pull:hover{transform:translateY(-3px) rotate(-1deg);filter:drop-shadow(0 16px 16px rgba(60,0,0,.4))}.ds-pull:active{transform:translateY(0)}.ds-pull:focus-visible{outline:3px solid #ffd84a;outline-offset:3px}"
     },
     {
@@ -798,7 +798,7 @@
       "name": "Navigation",
       "kind": "nav",
       "description": "Brand, section links and the nav LED on red.",
-      "html": "<header class=\"ds-top\"><a class=\"ds-brand\" href=\"#\">Wait Cards</a><nav><a href=\"#\" aria-current=\"true\">How it works</a><a href=\"#\">Sports</a><a href=\"#\">Questions</a></nav></header>",
+      "html": "<header class=\"ds-top\"><a class=\"ds-brand\" href=\"#\">Meanwhile</a><nav><a href=\"#\" aria-current=\"true\">How it works</a><a href=\"#\">Sports</a><a href=\"#\">Questions</a></nav></header>",
       "css": ".ds-top{display:flex;align-items:center;gap:28px;padding:18px 20px;background:#c8201a;color:#ffe3de}.ds-brand{font:800 28px/1 \"Big Shoulders\",sans-serif;color:#fff;text-decoration:none}.ds-top nav{display:flex;gap:22px;margin-left:auto;font:700 16px/1.55 \"Atkinson\",system-ui,sans-serif}.ds-top nav a{color:inherit;text-decoration:none;padding:6px 0;border-bottom:2px solid transparent;transition:border-color .2s}.ds-top nav a:hover,.ds-top nav a[aria-current]{border-color:currentColor}.ds-top a:focus-visible{outline:3px solid #ffd84a;outline-offset:3px;border-radius:4px}"
     }
   ],

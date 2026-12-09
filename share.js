@@ -18,7 +18,7 @@ const Share = (() => {
   // Returns { name, cards: [{q, a}] } or throws. The code comes from a stranger: check everything.
   async function decode(text) {
     const code = String(text).trim();
-    if (!code.startsWith(PREFIX) || code.length > MAX_CODE) throw new Error('Not a Wait Cards share code.');
+    if (!code.startsWith(PREFIX) || code.length > MAX_CODE) throw new Error('Not a Meanwhile share code.');
     const reader = new Blob([fromB64(code.slice(PREFIX.length))]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
     const parts = []; let size = 0;
     for (let r; !(r = await reader.read()).done;) {

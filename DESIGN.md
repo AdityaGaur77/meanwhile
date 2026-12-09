@@ -1,5 +1,5 @@
 ---
-name: Wait Cards
+name: Meanwhile
 description: Study while the AI thinks. A take-a-number counter where the ticket in your hand is a flashcard.
 colors:
   dispenser-red: "#c8201a"
@@ -248,7 +248,7 @@ components:
     padding: "8px 10px"
 ---
 
-# Design System: Wait Cards
+# Design System: Meanwhile
 
 ## Overview
 

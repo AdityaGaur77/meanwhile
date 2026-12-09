@@ -12,12 +12,12 @@ ask ChatGPT, Claude or Gemini questions all day. Each answer makes them wait a f
 writes. Some of them also follow sports and want their teams' scores during that wait.
 
 ## Product Purpose
-Wait Cards is a Chrome extension. While an AI chatbot is writing an answer, it shows one flashcard in the
+Meanwhile is a Chrome extension. While an AI chatbot is writing an answer, it shows one flashcard in the
 corner of the page (and, if the user wants, live scores for their teams). The wait turns into short
 spaced-repetition review. Success: people answer cards every day without opening a separate study app.
 
 ## Positioning
-It fills the dead seconds inside the AI chat itself. Other flashcard tools need you to open them; Wait Cards
+It fills the dead seconds inside the AI chat itself. Other flashcard tools need you to open them; Meanwhile
 shows up where you already are, at the moment you are waiting anyway.
 
 ## Operating Context
@@ -38,7 +38,7 @@ shows up where you already are, at the moment you are waiting anyway.
 - Static HTML/CSS/JS, no build step.
 
 ## Brand Commitments
-- Name: Wait Cards. Tagline in use: "Study while the AI thinks."
+- Name: Meanwhile. Tagline in use: "Study while the AI thinks."
 - Voice: plain and friendly. Short, clear sentences, like a classmate explaining it. A little humor is fine.
 - Icon: `icons/icon128.png`.
 

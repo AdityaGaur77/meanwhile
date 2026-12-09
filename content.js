@@ -44,7 +44,7 @@
     .skip { border: 0; background: none; color: var(--soft); font: inherit; font-size: 12px; cursor: pointer; padding: 0; }
     [hidden] { display: none !important; }
   </style>
-  <div class="wc" role="dialog" aria-label="Wait Cards">
+  <div class="wc" role="dialog" aria-label="Meanwhile">
     <div class="top"><button class="skip" title="Show another card">Skip</button><span class="goal"></span><button class="skip snooze" title="Hide cards for 1 hour">Snooze 1h</button><button class="x" aria-label="Close">×</button></div>
     <div class="scores"></div>
     <div class="card" tabindex="0" role="button" aria-label="Flip card">
