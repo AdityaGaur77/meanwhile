@@ -25,7 +25,7 @@ shows up where you already are, at the moment you are waiting anyway.
 - Cards come from typing, Quizlet/Anki/CSV import, share codes ("WC1:..."), ready decks, or an AI card maker.
 - Study page (Alt+Shift+S), toolbar badge with due cards, daily reminder.
 - Sports Corner: 18 leagues from ESPN's public feed, spoiler-safe mode, scores-only mode.
-- The landing page lives in `docs/` and is served by GitHub Pages at https://adityagaur77.github.io/wait-cards/.
+- The landing page lives in `docs/` and is served by GitHub Pages at https://adityagaur77.github.io/meanwhile/.
 
 ## Capabilities and Constraints
 - Free: 3 decks, F1 plus one league, copy-prompt AI path, 4 color schemes, 7-day stats.

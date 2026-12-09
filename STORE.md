@@ -47,8 +47,8 @@ score alerts, 8 extra color schemes, 30-day stats.
 - Site access to extensionpay.com: the Pro payment and free-trial pages (ExtensionPay, Stripe) tell the extension when you have paid.
 - Optional site access to AI APIs: only asked for when you choose that AI to make cards.
 
-**Privacy policy:** https://adityagaur77.github.io/wait-cards/privacy.html
-**Website:** https://adityagaur77.github.io/wait-cards/
+**Privacy policy:** https://adityagaur77.github.io/meanwhile/privacy.html
+**Website:** https://adityagaur77.github.io/meanwhile/
 
 **Screenshots to take (1280×800):** the bubble on ChatGPT with a card, the bubble with scores, the
 settings page "Add cards", the study page, the popup.

@@ -1,5 +1,5 @@
 {
-  "name": "wait-cards",
+  "name": "meanwhile",
   "private": true,
   "scripts": { "test": "node --test test/core.test.js test/more.test.js test/themes.test.js" }
 }

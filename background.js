@@ -78,7 +78,7 @@ async function togglePause() {
 const openStudy = () => chrome.tabs.create({ url: chrome.runtime.getURL('study.html') });
 
 // After uninstall, Chrome opens a short page that asks why (and links to the bug tracker).
-chrome.runtime.setUninstallURL('https://adityagaur77.github.io/wait-cards/bye.html');
+chrome.runtime.setUninstallURL('https://adityagaur77.github.io/meanwhile/bye.html');
 
 chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   await Store.init();

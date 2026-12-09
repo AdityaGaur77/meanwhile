@@ -70,7 +70,7 @@ Stripe needs an adult, so do this part with your dad, on his Stripe account.
      Windows: press `Win+Shift+S` to cut a screenshot.
    - Small promo tile (440x280): `store-art\promo-small-440x280.png`
    - Marquee (1400x560, optional): `store-art\promo-marquee-1400x560.png`
-   - Website: https://adityagaur77.github.io/wait-cards/
+   - Website: https://adityagaur77.github.io/meanwhile/
 4. **Privacy** tab:
    - Single purpose: copy it from `STORE.md`.
    - Permission reasons: copy them from `STORE.md`, one per permission.
@@ -79,7 +79,7 @@ Stripe needs an adult, so do this part with your dad, on his Stripe account.
      and **Financial and payment information** (taken by ExtensionPay and Stripe, not stored by Meanwhile).
      Leave the rest unticked.
    - Tick the three statements (no selling data, no unrelated use, no credit checks).
-   - Privacy policy URL: https://adityagaur77.github.io/wait-cards/privacy.html
+   - Privacy policy URL: https://adityagaur77.github.io/meanwhile/privacy.html
 5. **Distribution** tab: Public, all regions. The item itself is free in the store (Pro is sold
    inside the extension).
 6. Click **Submit for review**.
@@ -114,6 +114,6 @@ many sites and takes payments. If Google rejects it, the email says why. Send th
 - The ESPN score feed is not official. If a league stops loading, its URL is in `scores.js`.
 - To ship an update: raise `"version"` in `manifest.json`, run `pack.ps1`, then upload the new zip
   in the developer console (Package tab, **Upload new package**). Each update is reviewed again.
-- When someone uninstalls, Chrome opens https://adityagaur77.github.io/wait-cards/bye.html, which asks
-  why and links to GitHub issues. Check https://github.com/AdityaGaur77/wait-cards/issues now and then.
+- When someone uninstalls, Chrome opens https://adityagaur77.github.io/meanwhile/bye.html, which asks
+  why and links to GitHub issues. Check https://github.com/AdityaGaur77/meanwhile/issues now and then.
 - See who paid and how much in the ExtensionPay dashboard. Stripe pays out to the bank on its own schedule.

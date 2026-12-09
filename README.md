@@ -8,9 +8,9 @@ No account, no server. Your cards stay in your browser. Plain JavaScript, Manife
 
 ## Install (from source)
 1. Download this repo: **Code → Download ZIP** and unzip it, or
-   `git clone https://github.com/AdityaGaur77/wait-cards.git`
+   `git clone https://github.com/AdityaGaur77/meanwhile.git`
 2. Open `chrome://extensions`, turn on **Developer mode**.
-3. Click **Load unpacked** and pick the `wait-cards` folder.
+3. Click **Load unpacked** and pick the `meanwhile` folder.
 4. The settings page opens. Pick your sports and teams.
 5. Go to chatgpt.com, claude.ai or gemini.google.com and ask something long. A card shows while it writes.
 
@@ -87,7 +87,7 @@ Every user can start a **7-day free trial** (email only, no card).
 
 ### How payments work
 Payments use [ExtensionPay](https://extensionpay.com) (Stripe underneath). There is no server of our own.
-- `background.js` sets `EXTPAY_ID = 'wait-cards'`. This must match the extension id you register at extensionpay.com.
+- `background.js` sets `EXTPAY_ID = 'meanwhile'`. This must match the extension id you register at extensionpay.com.
 - `syncPro()` asks ExtensionPay "has this user paid / started a trial?" every 6 hours, on start, and right after
   a payment. It saves the answer in `chrome.storage.local` as `pro`. If the check fails (offline), the last answer stays.
 - Every page calls `Store.isPro()`, which reads that saved answer.
@@ -98,7 +98,7 @@ When a trial ends or a subscription is cancelled, nothing is deleted. Extra deck
 extra leagues, Pro themes, alerts and the AI maker go back to free limits.
 
 ## Privacy
-Website: https://adityagaur77.github.io/wait-cards/ (files in `docs/`).
+Website: https://adityagaur77.github.io/meanwhile/ (files in `docs/`).
 
 See [PRIVACY.md](PRIVACY.md). Short version: nothing is collected. Scores come from ESPN's public feed.
 AI card making sends your chosen text only to the AI you pick, with your own key.
