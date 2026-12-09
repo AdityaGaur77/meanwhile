@@ -59,7 +59,7 @@ Stripe needs an adult, so do this part with your dad, on his Stripe account.
    cd C:\Users\adity\Projects\wait-cards; powershell -File pack.ps1
    ```
 
-   It makes `dist\meanwhile-1.3.0.zip`.
+   It makes `dist\meanwhile-1.3.1.zip`.
 2. In the developer console, click **New item** and upload that zip.
 3. **Store listing** tab. Copy the text from `STORE.md`:
    - Name, short description, long description.
