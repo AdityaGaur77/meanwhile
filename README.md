@@ -71,9 +71,31 @@ No account, no server. Your cards stay in your browser. Plain JavaScript, Manife
 run `python -m http.server 8765` here and open `http://127.0.0.1:8765/test/harness.html`.
 
 ## Free and Pro
-Everything above is free except the items marked Pro. **Pro is coming soon** and is locked for now
-(`PRO_READY = false` in `store.js`). To turn it on: set up ExtensionPay, make `isPro()` use its paid
-check, and remove "coming soon" from the texts.
+Everything above is free except the items marked Pro.
+
+| | Free | Pro |
+|---|---|---|
+| Decks | 3 | Unlimited |
+| AI card maker | Copy-prompt to your own chat | One click, with your own AI |
+| Sports leagues | F1 + 1 | All 18 |
+| Score and race alerts | – | ✓ |
+| Color schemes | 4 | 12 + "My colors" (pick your own) |
+| Streak freeze (miss 1 day a week, keep the streak) | – | ✓ |
+| Stats | 7 days | 30 days |
+
+Every user can start a **7-day free trial** (email only, no card).
+
+### How payments work
+Payments use [ExtensionPay](https://extensionpay.com) (Stripe underneath). There is no server of our own.
+- `background.js` sets `EXTPAY_ID = 'wait-cards'`. This must match the extension id you register at extensionpay.com.
+- `syncPro()` asks ExtensionPay "has this user paid / started a trial?" every 6 hours, on start, and right after
+  a payment. It saves the answer in `chrome.storage.local` as `pro`. If the check fails (offline), the last answer stays.
+- Every page calls `Store.isPro()`, which reads that saved answer.
+- Prices and plans are set on the ExtensionPay dashboard, not in the code.
+- `ExtPay.js` is the unchanged ExtensionPay library v3.1.3 (LGPL-3.0).
+
+When a trial ends or a subscription is cancelled, nothing is deleted. Extra decks keep working, but new decks,
+extra leagues, Pro themes, alerts and the AI maker go back to free limits.
 
 ## Privacy
 See [PRIVACY.md](PRIVACY.md). Short version: nothing is collected. Scores come from ESPN's public feed.

@@ -1,4 +1,21 @@
-importScripts('srs.js', 'store.js', 'scores.js');
+importScripts('srs.js', 'store.js', 'scores.js', 'ExtPay.js');
+
+// Payments: ExtensionPay (Stripe). This id must match the extension registered at extensionpay.com.
+const EXTPAY_ID = 'wait-cards';
+ExtPay(EXTPAY_ID).startBackground();
+const pay = () => ExtPay(EXTPAY_ID); // a fresh handle inside callbacks, as ExtPay's docs say for service workers
+
+// Copy "paid / trial" from ExtensionPay into storage, where every page reads it.
+// If the check fails (offline), the last known answer stays, so paid users keep Pro.
+async function syncPro() {
+  try {
+    const u = await pay().getUser();
+    const trialEnds = u.trialStartedAt ? new Date(u.trialStartedAt).getTime() + Store.TRIAL_DAYS * 864e5 : 0;
+    await Store.set({ pro: { paid: !!u.paid, trialEnds, plan: u.plan?.interval || '', cancelAt: u.subscriptionCancelAt ? new Date(u.subscriptionCancelAt).getTime() : 0, checked: Date.now() } });
+  } catch { /* keep the last answer */ }
+}
+pay().onPaid.addListener(syncPro);
+pay().onTrialStarted.addListener(syncPro);
 
 const FAST = 1, SLOW = 15; // minutes between score checks
 const links = new Map(); // notification id -> page to open on click
@@ -12,7 +29,7 @@ async function doRefresh(force) {
   const pro = await Store.isPro();
   if (!settings.showScores || !settings.leagues.length) return;
   if (!force && Date.now() - scores.updated < 55 * 1000) return;
-  const fresh = await Scores.fetchAll(settings);
+  const fresh = await Scores.fetchAll({ ...settings, leagues: Store.allowedLeagues(settings.leagues, pro) });
   // A league that failed this time keeps its last games instead of vanishing.
   const failed = new Set(fresh.errors.map(e => e.split(':')[0]));
   fresh.games.push(...(scores.games || []).filter(g => failed.has(g.league)));
@@ -64,16 +81,19 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   await Store.init();
   chrome.alarms.create('scores', { periodInMinutes: SLOW });
   chrome.alarms.create('badge', { periodInMinutes: 10 });
+  chrome.alarms.create('pro', { periodInMinutes: 360 });
+  syncPro();
   chrome.contextMenus.removeAll(() => chrome.contextMenus.create({ id: 'add-selection', title: 'Make Wait Cards from "%s"', contexts: ['selection'] }));
   refreshScores(true); updateBadge(); scheduleReminder();
   if (reason === 'install') chrome.runtime.openOptionsPage();
 });
-chrome.runtime.onStartup.addListener(updateBadge);
+chrome.runtime.onStartup.addListener(() => { updateBadge(); syncPro(); });
 
 chrome.alarms.onAlarm.addListener(a => {
   if (a.name === 'scores') refreshScores();
   if (a.name === 'badge') updateBadge();
   if (a.name === 'remind') remind();
+  if (a.name === 'pro') syncPro();
 });
 
 chrome.notifications.onClicked.addListener(id => {
@@ -106,4 +126,10 @@ chrome.runtime.onMessage.addListener((msg, sender) => {
   if (msg.type === 'makeCards' && typeof msg.text === 'string') sendToMaker(msg.text);
   if (msg.type === 'openStudy') openStudy();
   if (msg.type === 'wait' && typeof msg.ms === 'number') Store.addWait(msg.ms);
+  if (msg.type === 'pro') {
+    if (msg.do === 'pay') pay().openPaymentPage(); // also where paid users manage or cancel
+    if (msg.do === 'trial') pay().openTrialPage(`${Store.TRIAL_DAYS}-day`);
+    if (msg.do === 'login') pay().openLoginPage();
+    if (msg.do === 'refresh') syncPro();
+  }
 });

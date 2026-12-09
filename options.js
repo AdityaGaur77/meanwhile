@@ -7,6 +7,15 @@ function h(tag, props = {}, ...kids) {
 }
 const say = (id, text, err = false) => { $(id).textContent = text; $(id).className = 'msg' + (err ? ' err' : ''); };
 const newId = () => Math.random().toString(36).slice(2, 10);
+// A "you need Pro" message with a button that starts the free trial (or opens checkout if the trial was used).
+async function upsell(msgId, text) {
+  const { pro } = await Store.get('pro');
+  say(msgId, text + ' ', true);
+  const used = (pro?.trialEnds || 0) > 0;
+  $(msgId).append(h('button', { className: 'main', type: 'button', textContent: used ? 'Get Pro' : `Try Pro free for ${Store.TRIAL_DAYS} days`,
+    onclick: () => proAction(used ? 'pay' : 'trial') }));
+}
+const proAction = what => chrome.runtime.sendMessage({ type: 'pro', do: what });
 const oneLine = s => s.replace(/[\t\n\r]+/g, ' ');
 
 let state; // { decks, settings, pro } — a copy of storage, kept fresh by the listener below
@@ -38,6 +47,7 @@ chrome.storage.onChanged.addListener((ch, area) => {
     if (!$('editor').contains(document.activeElement)) { renderDecks(); renderTargets(); }
   }
   if (ch.stats || ch.decks) renderStats();
+  if (ch.pro) { renderPro(); renderThemes(); renderStats(); }
 });
 
 async function load() {
@@ -50,7 +60,7 @@ function download(name, text, type = 'text/plain') {
 }
 async function canAddDeck(msgId) {
   if (state.decks.length < Store.FREE.decks || (await Store.isPro())) return true;
-  say(msgId, `Free has ${Store.FREE.decks} decks. Unlimited decks come with Pro (coming soon).`, true);
+  upsell(msgId, `Free has ${Store.FREE.decks} decks. Unlimited decks come with Pro.`);
   return false;
 }
 
@@ -229,7 +239,7 @@ $('ai').onclick = async () => {
   const text = $('text').value.trim();
   if (!text) return say('makeMsg', 'Paste your notes first.', true);
   if (state.settings.provider === 'copy') return say('makeMsg', 'Pick an AI under "AI for making cards" first, or use "Copy prompt for my own chat".', true);
-  if (!(await Store.isPro())) return say('makeMsg', 'The AI card maker comes with Pro (coming soon). "Copy prompt for my own chat" is free now.', true);
+  if (!(await Store.isPro())) return upsell('makeMsg', 'The one-click AI card maker comes with Pro. "Copy prompt for my own chat" is free.');
   say('makeMsg', 'Making cards…');
   $('ai').disabled = true;
   try { showPreview(await AI.makeCards(text, state.settings), AI.PROVIDERS[state.settings.provider].name); }
@@ -246,6 +256,7 @@ async function takePending() {
   $('make').scrollIntoView();
   const parsed = Importers.parse(pendingText);
   if (parsed.length) showPreview(parsed, 'the text you sent');
+  else if (state.settings.provider !== 'copy' && (await Store.isPro())) $('ai').click(); // Pro: one click from the AI site to cards
   else say('makeMsg', 'Got your text. Click "Make cards with AI", or "Copy prompt for my own chat".');
 }
 
@@ -260,7 +271,7 @@ async function renderLeagues() {
       const others = state.settings.leagues.filter(x => x !== 'f1' && x !== k).length;
       if (on && k !== 'f1' && others >= Store.FREE.extraLeagues && !pro) {
         e.target.checked = false;
-        return say('sportMsg', 'Free has F1 plus one more league. All leagues come with Pro (coming soon).', true);
+        return upsell('sportMsg', 'Free has F1 plus one more league. All 18 leagues come with Pro.');
       }
       say('sportMsg', '');
       await patchSettings({ leagues: on ? [...new Set([...state.settings.leagues, k])] : state.settings.leagues.filter(x => x !== k) });
@@ -364,25 +375,27 @@ $('unsnooze').onclick = () => patchSettings({ pausedUntil: 0 }).then(renderBubbl
 // Each choice is a small sample drawn in its own colors. Pro ones show but do not save without Pro.
 async function renderThemes() {
   const pro = await Store.isPro(), cur = state.settings.theme;
+  $('customRow').hidden = !(cur === 'custom' && pro);
+  $('customBg').value = state.settings.customColors.bg; $('customAccent').value = state.settings.customColors.accent;
   $('themes').replaceChildren(...Themes.CHOICES.map(id => {
-    const t = Themes.LIST[Themes.effective(id, true, Themes.prefersDark())], v = t.v, locked = Themes.isPro(id) && !pro;
-    const b = h('button', { type: 'button', role: 'radio', ariaChecked: String(id === cur), title: locked ? 'Comes with Pro (coming soon)' : '',
+    const t = Themes.themeOf(Themes.effective(id, true, Themes.prefersDark()), state.settings.customColors), v = t.v, locked = Themes.isPro(id) && !pro;
+    const b = h('button', { type: 'button', role: 'radio', ariaChecked: String(id === cur), title: locked ? 'Comes with Pro' : '',
       style: `background:${v.bg};color:${v.ink};font-family:${t.font}`, onclick: () => pickTheme(id, locked) },
       h('span', { className: 'nm' }, Themes.nameOf(id)),
       h('span', { className: 'sw', style: `background:linear-gradient(90deg,${v.card} 0 55%,${v.btn} 55% 80%,${v.accent} 80%)` }),
-      h('span', { className: 'tg' }, locked ? 'Pro · soon' : id === 'auto' ? 'Light or dark' : 'Free'));
+      h('span', { className: 'tg' }, locked ? 'Pro' : id === 'auto' ? 'Light or dark' : id === 'custom' ? 'Pick your own' : Themes.isPro(id) ? 'Pro ✓' : 'Free'));
     return b;
   }));
 }
 function pickTheme(id, locked) {
-  if (locked) return say('bubbleMsg', `${Themes.nameOf(id)} comes with Pro (coming soon).`, true);
+  if (locked) return upsell('bubbleMsg', `${Themes.nameOf(id)} comes with Pro.`);
   say('bubbleMsg', ''); patchSettings({ theme: id }).then(renderThemes);
 }
 const saveRemind = () => patchSettings({ remind: { on: $('remindOn').checked, hour: Math.max(0, Math.min(23, parseInt($('remindHour').value, 10) || 0)) } });
 $('remindOn').onchange = saveRemind; $('remindHour').onchange = saveRemind;
 $('remindHour').replaceChildren(...Array.from({ length: 24 }, (_, i) => h('option', { value: i, textContent: new Date(2000, 0, 1, i).toLocaleTimeString([], { hour: 'numeric' }) })));
 async function setAlert(key, on) {
-  if (on && !(await Store.isPro())) { renderBubble(); return say('sportMsg', 'Score alerts come with Pro (coming soon).', true); }
+  if (on && !(await Store.isPro())) { renderBubble(); return upsell('sportMsg', 'Score alerts come with Pro.'); }
   patchSettings({ alerts: { ...state.settings.alerts, [key]: on } });
 }
 $('alertsOn').onchange = e => setAlert('on', e.target.checked);
@@ -399,7 +412,7 @@ async function renderStats() {
   $('stats').textContent = `You have studied ${minutes(stats.waitMs || 0)} of AI wait time. ` +
     `Last 7 days: ${w.n} cards, ${w.pct}% right. ` +
     (pro ? `Last 30 days: ${m.n} cards, ${m.pct}% right, on ${m.active} days. ` : '') +
-    `Streak: ${stats.streak} days (best ${stats.best || stats.streak}). Well learned: ${learned} of ${all.length} cards.`;
+    `Streak: ${Store.shownStreak(stats, pro)} days (best ${stats.best || stats.streak})${pro ? ', streak freeze on' : ''}. Well learned: ${learned} of ${all.length} cards.`;
 }
 $('study').onclick = () => chrome.runtime.sendMessage({ type: 'openStudy' });
 
@@ -429,8 +442,18 @@ $('restore').onchange = async e => {
   } catch { say('backupMsg', 'That file is not a Wait Cards backup.', true); }
 };
 
-function renderPro() {
-  $('proStatus').textContent = 'Pro is coming soon. Everything on the free plan works now.';
+async function renderPro() {
+  const { pro: p } = await Store.get('pro'), now = Date.now();
+  const day = t => new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric' });
+  const trialOn = !p.paid && p.trialEnds > now, trialUsed = p.trialEnds > 0;
+  $('proStatus').textContent = p.paid ? `You have Pro${p.plan ? ` (${p.plan === 'once' ? 'lifetime' : p.plan + 'ly'})` : ''}. Thank you!${p.cancelAt ? ` It ends on ${day(p.cancelAt)}.` : ''}`
+    : trialOn ? `Free trial: ${Math.ceil((p.trialEnds - now) / 864e5)} days left (ends ${day(p.trialEnds)}). Everything in Pro is on.`
+    : trialUsed ? 'Your free trial has ended. Your decks and cards stay, free limits are back.'
+    : `Try every Pro feature free for ${Store.TRIAL_DAYS} days. Just an email, no card.`;
+  const b = (text, what, main) => h('button', { type: 'button', className: main ? 'main' : '', textContent: text, onclick: () => proAction(what) });
+  $('proButtons').replaceChildren(...(p.paid ? [b('Manage my Pro', 'pay')]
+    : [trialUsed ? null : b(`Start free trial`, 'trial', true), b('Get Pro', 'pay', trialUsed), b('I already paid: log in', 'login'), b('Check again', 'refresh')]).filter(Boolean));
 }
+for (const id of ['customBg', 'customAccent']) $(id).onchange = () => patchSettings({ customColors: { bg: $('customBg').value, accent: $('customAccent').value } }).then(renderThemes);
 
 load().then(takePending);

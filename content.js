@@ -60,7 +60,7 @@
   function place() {
     const c = settings?.corner || 'br';
     host.style.cssText = `position:fixed;z-index:2147483646;${c[0] === 't' ? 'top:72px' : 'bottom:110px'};${c[1] === 'l' ? 'left:20px' : 'right:20px'};`;
-    Themes.apply(wc, settings?.theme || 'auto', pro, Themes.prefersDark());
+    Themes.apply(wc, settings?.theme || 'auto', pro, Themes.prefersDark(), settings?.customColors);
     wc.style.zoom = { s: 0.85, m: 1, l: 1.2 }[settings?.size] || 1;
     wc.classList.toggle('below', !!settings?.scoresBelow);
   }

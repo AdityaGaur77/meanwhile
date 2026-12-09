@@ -34,7 +34,7 @@ hard-card list, reminders, themes, backup, and no account.
 
 Works on ChatGPT, Claude, Gemini, Perplexity, Microsoft Copilot, DeepSeek, Grok and Le Chat.
 
-Free: 3 decks, F1 plus one league, all study features. Pro (coming soon): unlimited decks, all leagues, AI card maker,
+Free: 3 decks, F1 plus one league, all study features. Pro (7-day free trial): unlimited decks, all 18 leagues, one-click AI card maker, "My colors", streak freeze,
 score alerts, 8 extra color schemes, 30-day stats.
 
 **Permission reasons (for the review form):**
@@ -44,6 +44,7 @@ score alerts, 8 extra color schemes, 30-day stats.
 - contextMenus: the right-click "Make Wait Cards" item.
 - Site access to AI chat sites: see when the AI is writing, to show a card. Chats are not read or saved.
 - Site access to ESPN: get live scores.
+- Site access to extensionpay.com: the Pro payment and free-trial pages (ExtensionPay, Stripe) tell the extension when you have paid.
 - Optional site access to AI APIs: only asked for when you choose that AI to make cards.
 
 **Privacy policy:** host `PRIVACY.md` (for example as a GitHub page) and paste its link.

@@ -3,7 +3,7 @@ Themes.paintPage();
 
 (async () => {
   const { decks, settings, stats, scores } = await Store.get('decks', 'settings', 'stats', 'scores');
-  const today = new Date().toDateString(), yesterday = new Date(Date.now() - 864e5).toDateString();
+  const today = new Date().toDateString();
   $('due').textContent = SRS.dueCount(Store.activeCards(decks));
   const done = stats.day === today ? stats.reviewedToday : 0;
   $('today').textContent = settings.dailyGoal ? `${done}/${settings.dailyGoal}` : done;
@@ -11,7 +11,11 @@ Themes.paintPage();
   const mins = Math.round((stats.waitMs || 0) / 60000);
   $('week').textContent = [w.n ? `Last 7 days: ${w.n} cards, ${w.pct}% right.` : '', mins ? `${mins} min of AI wait time turned into study.` : ''].join(' ');
   if (settings.pausedUntil > Date.now()) $('week').textContent += ` Snoozed until ${new Date(settings.pausedUntil).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.`;
-  $('streak').textContent = stats.day === today || stats.day === yesterday ? stats.streak : 0;
+  const pro = await Store.isPro();
+  $('streak').textContent = Store.shownStreak(stats, pro);
+  $('proLine').textContent = pro ? 'Pro is on.' : 'Get all 18 leagues, AI cards and more:';
+  $('proBtn').hidden = pro;
+  $('proBtn').onclick = () => { chrome.runtime.openOptionsPage(); window.close(); };
   $('paused').checked = settings.paused;
 
   const games = settings.showScores ? Scores.pickForTile(scores.games || [], settings, Date.now(), 5) : [];

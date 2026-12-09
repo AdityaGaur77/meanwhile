@@ -18,20 +18,34 @@ const Themes = (() => {
     redpen: T('Red pen', true, { bg: '#ffffff', ink: '#1f2937', soft: '#5b6472', line: '#e5e7eb', panel: '#fef2f2', card: '#fffafa', btn: '#c81e1e', btnInk: '#ffffff', ok: '#15803d', bad: '#c81e1e', accent: '#c81e1e' }, 'Georgia, "Times New Roman", serif'),
   };
   // "auto" is not a scheme of its own: it follows the computer's light/dark setting.
-  const CHOICES = ['auto', ...Object.keys(LIST)];
-  const nameOf = id => (id === 'auto' ? 'Match my computer' : LIST[id]?.name || id);
-  const isPro = id => !!LIST[id]?.pro;
+  // "custom" (Pro): the user picks a background and an accent; the rest is worked out so text stays readable.
+  const CHOICES = ['auto', ...Object.keys(LIST), 'custom'];
+  const nameOf = id => (id === 'auto' ? 'Match my computer' : id === 'custom' ? 'My colors' : LIST[id]?.name || id);
+  const isPro = id => id === 'custom' || !!LIST[id]?.pro;
+
+  const rgb = h => h.slice(1).match(/../g).map(x => parseInt(x, 16));
+  const mix = (a, b, t) => '#' + rgb(a).map((v, i) => Math.round(v + (rgb(b)[i] - v) * t).toString(16).padStart(2, '0')).join('');
+  const lum = h => { const c = rgb(h).map(v => v / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const textOn = bg => (contrast('#ffffff', bg) >= contrast('#000000', bg) ? '#ffffff' : '#000000');
+  const okHex = h => (/^#[0-9a-f]{6}$/i.test(h || '') ? h.toLowerCase() : null);
+  function custom(c = {}) {
+    const bg = okHex(c.bg) || '#ffffff', accent = okHex(c.accent) || '#2f6fed', ink = textOn(bg), dark = ink === '#ffffff';
+    return T('My colors', true, { bg, ink, soft: mix(ink, bg, 0.2), line: mix(ink, bg, 0.78), panel: mix(ink, bg, 0.9), card: mix(ink, bg, 0.94),
+      btn: accent, btnInk: textOn(accent), ok: dark ? '#86efac' : '#166534', bad: dark ? '#fca5a5' : '#b91c1c', accent });
+  }
+  const themeOf = (id, c) => (id === 'custom' ? custom(c) : LIST[id]);
 
   // The theme to really use: unknown ids and locked Pro themes fall back to auto.
   function effective(id, pro, prefersDark = false) {
-    let t = LIST[id] && (!LIST[id].pro || pro) ? id : 'auto';
+    let t = (LIST[id] || id === 'custom') && (!isPro(id) || pro) ? id : 'auto';
     if (t === 'auto') t = prefersDark ? 'dark' : 'light';
     return t;
   }
   const kebab = k => k.replace(/[A-Z]/g, m => '-' + m.toLowerCase());
   // Sets --bg, --ink, ... and --font on an element (a page root or the bubble).
-  function apply(el, id, pro, prefersDark) {
-    const t = LIST[effective(id, pro, prefersDark)];
+  function apply(el, id, pro, prefersDark, customColors) {
+    const t = themeOf(effective(id, pro, prefersDark), customColors);
     for (const [k, v] of Object.entries(t.v)) el.style.setProperty('--' + kebab(k), v);
     el.style.setProperty('--font', t.font);
     return t;
@@ -40,11 +54,11 @@ const Themes = (() => {
 
   // For the extension's own pages (popup, study, settings): paint now and again when the theme changes.
   async function paintPage() {
-    const paint = async () => apply(document.documentElement, (await Store.get('settings')).settings.theme, await Store.isPro(), prefersDark());
+    const paint = async () => { const { settings: s } = await Store.get('settings'); apply(document.documentElement, s.theme, await Store.isPro(), prefersDark(), s.customColors); };
     await paint();
     chrome.storage.onChanged.addListener(ch => { if (ch.settings || ch.pro) paint(); });
   }
 
-  return { LIST, CHOICES, nameOf, isPro, effective, apply, prefersDark, paintPage };
+  return { LIST, CHOICES, nameOf, isPro, effective, apply, themeOf, custom, contrast, prefersDark, paintPage };
 })();
 if (typeof module !== 'undefined') module.exports = Themes;

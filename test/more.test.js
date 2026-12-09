@@ -111,3 +111,23 @@ test('more leagues, game filter, max games, full names', () => {
   assert.match(Scores.label(games[0], true).line, /New York Rangers 1 {2}@ {2}Boston Bruins 2/);
   assert.match(Scores.label(games[0]).line, /NYR 1/);
 });
+
+test('Pro: paid or in trial, league limit, streak freeze', () => {
+  const Store = require('../store.js');
+  const now = Date.parse('2026-12-08T12:00:00');
+  assert.strictEqual(Store.proActive({ paid: true }, now), true);
+  assert.strictEqual(Store.proActive({ paid: false, trialEnds: now + 1 }, now), true);
+  assert.strictEqual(Store.proActive({ paid: false, trialEnds: now - 1 }, now), false);
+  assert.strictEqual(Store.proActive(false, now), false);
+  assert.deepStrictEqual(Store.allowedLeagues(['nba', 'f1', 'nfl', 'mlb'], false), ['nba', 'f1']);
+  assert.deepStrictEqual(Store.allowedLeagues(['nba', 'f1', 'nfl'], true), ['nba', 'f1', 'nfl']);
+  const day = d => new Date(Date.parse(`2026-12-0${d}T09:00:00`)).toDateString();
+  const st = { day: day(6), streak: 5, freezeAt: 0 }; // missed Dec 7
+  assert.deepStrictEqual(Store.nextStreak(st, false, now), { streak: 1, freezeAt: 0 });
+  assert.deepStrictEqual(Store.nextStreak(st, true, now), { streak: 6, freezeAt: now });
+  assert.strictEqual(Store.nextStreak({ ...st, freezeAt: now - 3 * 864e5 }, true, now).streak, 1); // freeze used this week
+  assert.strictEqual(Store.nextStreak({ day: day(7), streak: 5 }, false, now).streak, 6);
+  assert.strictEqual(Store.nextStreak({ day: day(8), streak: 5 }, false, now).streak, 5);
+  assert.strictEqual(Store.shownStreak(st, false, now), 0);
+  assert.strictEqual(Store.shownStreak(st, true, now), 5);
+});

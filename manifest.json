@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Wait Cards",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Turn AI wait time into study time. A flashcard (and your teams' live scores) while ChatGPT, Claude, Gemini and more think.",
   "minimum_chrome_version": "116",
   "permissions": [
@@ -12,7 +12,8 @@
   ],
   "host_permissions": [
     "https://site.api.espn.com/*",
-    "https://site.web.api.espn.com/*"
+    "https://site.web.api.espn.com/*",
+    "https://extensionpay.com/*"
   ],
   "optional_host_permissions": [
     "https://generativelanguage.googleapis.com/*",
@@ -24,6 +25,15 @@
     "service_worker": "background.js"
   },
   "content_scripts": [
+    {
+      "matches": [
+        "https://extensionpay.com/*"
+      ],
+      "js": [
+        "ExtPay.js"
+      ],
+      "run_at": "document_start"
+    },
     {
       "matches": [
         "https://chatgpt.com/*",

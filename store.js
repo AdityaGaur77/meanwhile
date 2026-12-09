@@ -24,10 +24,11 @@ const Store = (() => {
       showCards: true, // false = scores only
       maxGames: 3, gameFilter: 'all', fullNames: false, scoresBelow: false,
       size: 'm', delay: 0, hideAfter: 4,
+      customColors: { bg: '#1b1f3b', accent: '#ff8a3d' }, // used by the "My colors" theme (Pro)
     },
-    stats: { day: '', reviewedToday: 0, streak: 0, best: 0, waitMs: 0, history: {} },
+    stats: { day: '', reviewedToday: 0, streak: 0, best: 0, waitMs: 0, history: {}, freezeAt: 0 },
     scores: { updated: 0, games: [], errors: [] },
-    pro: false,
+    pro: { paid: false, trialEnds: 0, checked: 0 }, // written by background.js from ExtensionPay
   });
 
   async function get(...keys) {
@@ -80,9 +81,9 @@ const Store = (() => {
     const next = SRS.review(stored, gotIt);
     for (const d of decks) d.cards = d.cards.map(c => (c.id === card.id ? next : c));
     const today = new Date().toDateString();
-    const yesterday = new Date(Date.now() - 864e5).toDateString();
     if (stats.day !== today) {
-      stats.streak = stats.day === yesterday ? stats.streak + 1 : 1;
+      const s = nextStreak(stats, await isPro());
+      stats.streak = s.streak; stats.freezeAt = s.freezeAt;
       stats.day = today; stats.reviewedToday = 0;
     }
     stats.reviewedToday++;
@@ -108,14 +109,34 @@ const Store = (() => {
     if (!s || typeof s !== 'object') return d;
     const history = {};
     for (const [k, v] of Object.entries(s.history || {})) if (/^\d{4}-\d{2}-\d{2}$/.test(k) && v) history[k] = { n: num(v.n), right: Math.min(num(v.right), num(v.n)) };
-    return { day: typeof s.day === 'string' ? s.day : '', reviewedToday: num(s.reviewedToday), streak: num(s.streak), best: num(s.best), waitMs: num(s.waitMs), history };
+    return { day: typeof s.day === 'string' ? s.day : '', reviewedToday: num(s.reviewedToday), streak: num(s.streak), best: num(s.best), waitMs: num(s.waitMs), history, freezeAt: num(s.freezeAt) };
   }
 
-  // Pro is locked ("coming soon") until payments work. The stored flag is ignored on purpose.
-  // shortcut: always false; replace with ExtensionPay's user.paid check when payments are set up.
-  const PRO_READY = false;
-  const isPro = async () => PRO_READY && (await get('pro')).pro === true;
+  // Days between two dates' calendar days (not 24-hour blocks, so daylight saving cannot break it).
+  const daysBetween = (a, b) => Math.round((Date.parse(new Date(b).toDateString()) - Date.parse(new Date(a).toDateString())) / 864e5);
 
-  return { FREE, DEFAULTS, get, set, init, activeCards, examSoon, isHard, isPaused, face, validBackup, cleanStats, saveReview, addWait, isPro };
+  // Streak after a first review today. Pro: one missed day a week is forgiven (a "streak freeze").
+  function nextStreak(stats, pro, now = Date.now()) {
+    const gap = stats.day ? daysBetween(stats.day, now) : 99;
+    const freezeReady = pro && !(stats.freezeAt && daysBetween(stats.freezeAt, now) < 7);
+    if (gap <= 1) return { streak: gap === 1 ? stats.streak + 1 : stats.streak, freezeAt: stats.freezeAt || 0 };
+    if (gap === 2 && freezeReady) return { streak: stats.streak + 1, freezeAt: now };
+    return { streak: 1, freezeAt: stats.freezeAt || 0 };
+  }
+  // The streak to show now: 0 if it is already broken (and a freeze cannot save it).
+  const shownStreak = (stats, pro, now = Date.now()) => {
+    const gap = stats.day ? daysBetween(stats.day, now) : 99;
+    return gap <= 1 || (gap === 2 && nextStreak(stats, pro, now).freezeAt === now) ? stats.streak : 0;
+  };
+
+  // Pro = paid, or inside the 7-day free trial. background.js keeps this up to date from ExtensionPay.
+  // shortcut: the flag is in local storage, so someone handy with DevTools can fake it; fine for a $3 add-on.
+  const TRIAL_DAYS = 7;
+  const proActive = (p, now = Date.now()) => !!p && (p.paid === true || (p.trialEnds || 0) > now);
+  const isPro = async () => proActive((await get('pro')).pro);
+  // Free keeps F1 plus one other league; after a trial ends the extra leagues stop updating (they stay picked).
+  const allowedLeagues = (leagues, pro) => pro ? leagues : leagues.filter(k => k === 'f1' || leagues.filter(x => x !== 'f1').indexOf(k) < FREE.extraLeagues);
+
+  return { FREE, DEFAULTS, get, set, init, activeCards, examSoon, isHard, isPaused, face, validBackup, cleanStats, saveReview, addWait, isPro, proActive, TRIAL_DAYS, nextStreak, shownStreak, allowedLeagues };
 })();
 if (typeof module !== 'undefined') module.exports = Store;

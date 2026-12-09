@@ -42,3 +42,15 @@ test('apply sets the CSS variables', () => {
   assert.strictEqual(set['--btn-ink'], '#050805');
   assert.ok(set['--font'].includes('monospace'));
 });
+
+test('"My colors" is Pro and always readable', () => {
+  assert.strictEqual(Themes.isPro('custom'), true);
+  assert.strictEqual(Themes.effective('custom', false, false), 'light');
+  assert.strictEqual(Themes.effective('custom', true, false), 'custom');
+  for (let i = 0; i < 4096; i += 7) {
+    const hex = '#' + [i >> 8, (i >> 4) & 15, i & 15].map(x => (x * 17).toString(16).padStart(2, '0')).join('');
+    const v = Themes.custom({ bg: hex, accent: hex }).v;
+    assert.ok(ratio(v.ink, v.bg) >= 4.5 && ratio(v.btnInk, v.btn) >= 4.5 && ratio(v.soft, v.bg) >= 3, hex);
+  }
+  assert.strictEqual(Themes.custom({ bg: 'red;}', accent: 'x' }).v.bg, '#ffffff'); // junk is not put into CSS
+});

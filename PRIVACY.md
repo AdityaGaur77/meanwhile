@@ -1,8 +1,8 @@
 # Wait Cards privacy policy
 
-Last updated: December 7, 2026
+Last updated: December 8, 2026
 
-Wait Cards has no server and no account. We do not collect, sell or share your data.
+Wait Cards has no server of its own and no account. We do not collect, sell or share your data.
 
 ## What stays on your computer
 Your cards, study progress, settings and API keys are saved in your browser (Chrome's extension storage).
@@ -21,7 +21,10 @@ They never leave your computer, except as described below.
 - **AI card maker (only if you turn it on):** the text you choose to turn into cards is sent to the AI
   service you picked (Google Gemini, OpenAI, Anthropic, or Ollama on your own computer), with your own API
   key. That service's privacy policy applies. Chrome's built-in AI runs on your computer and sends nothing.
-- **Payments (Pro):** handled by the payment provider. Wait Cards never sees your card details.
+- **Payments and free trial (Pro):** handled by ExtensionPay (extensionpay.com) and Stripe. If you start a
+  trial or pay, you give your email (and, to pay, your card) to them, not to Wait Cards. The extension stores
+  a random ExtensionPay key in Chrome sync storage and asks ExtensionPay a few times a day whether that key
+  has paid. ExtensionPay's privacy policy applies to that.
 
 ## Contact
 Open an issue on the project page, or email the address on the Chrome Web Store listing.

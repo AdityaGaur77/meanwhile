@@ -20,6 +20,9 @@
   .themes .sw { display: block; height: 22px; border-radius: 6px; margin: 4px 0 6px; }
   .themes .nm { display: block; font-size: 13px; font-weight: 600; }
   .themes .tg { display: block; font-size: 11px; opacity: .8; }
+  .compare { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 10px 0; }
+  .compare th, .compare td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .compare td:nth-child(n+2), .compare th:nth-child(n+2) { width: 110px; }
   button.main { background: var(--ink); color: var(--bg); border-color: var(--ink); }
   input[type=text], input[type=password], select, textarea { font: inherit; font-size: 14px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
   textarea { width: 100%; box-sizing: border-box; min-height: 120px; resize: vertical; }
@@ -84,7 +87,7 @@
       · Which games <select id="gameFilter"><option value="all">Live, next and recent results</option><option value="noFinals">Live and next (no results)</option><option value="live">Only live games</option></select></div>
     <div class="row">Team names <select id="fullNames"><option value="">Short (KC)</option><option value="1">Full (Kansas City Chiefs)</option></select>
       · Scores go <select id="scoresBelow"><option value="">above the card</option><option value="1">below the card</option></select></div>
-    <p class="note" style="margin:12px 0 4px">Alerts (Pro, coming soon): a Chrome notification for my teams when</p>
+    <p class="note" style="margin:12px 0 4px">Alerts (Pro): a Chrome notification for my teams when</p>
     <label><input type="checkbox" id="alertsOn"> Alerts on</label>
     <div class="row" id="alertKinds">
       <label><input type="checkbox" data-alert="starts"> a game or race session starts</label>
@@ -122,6 +125,8 @@
     </div>
     <p class="note" style="margin-bottom:4px">Colors (for the card, popup, study page and this page):</p>
     <div id="themes" class="themes" role="radiogroup" aria-label="Colors"></div>
+    <div class="row" id="customRow" hidden>My colors: background <input type="color" id="customBg"> accent <input type="color" id="customAccent">
+      <span class="note">(text color is picked for you, so it is always readable)</span></div>
     <div class="msg" id="bubbleMsg"></div>
     <p class="note" style="margin-bottom:4px">Show cards on:</p>
     <div id="sites" class="leagues"></div>
@@ -145,9 +150,21 @@
   </section>
 
   <section class="pro">
-    <h2>Wait Cards Pro (coming soon)</h2>
+    <h2>Wait Cards Pro</h2>
     <p id="proStatus"></p>
-    <p class="note">Free: 3 decks, F1 plus one more league, import and copy-prompt, study page, type-the-answer, spoiler-safe scores. Pro: unlimited decks, all leagues and teams, AI card maker with your own AI, score alerts, 8 extra color schemes, 30-day stats.</p>
+    <div class="row" id="proButtons"></div>
+    <table class="compare">
+      <tr><th></th><th>Free</th><th>Pro</th></tr>
+      <tr><td>Flashcards while the AI thinks, study page, import, share codes</td><td>✓</td><td>✓</td></tr>
+      <tr><td>Decks</td><td>3</td><td>Unlimited</td></tr>
+      <tr><td>AI card maker: paste notes or click "Make cards from this answer", get cards in seconds (with your own AI)</td><td>Copy-prompt only</td><td>✓ one click</td></tr>
+      <tr><td>Sports leagues (18: F1, IndyCar, NBA, NFL, MLB, NHL, 8 soccer leagues, college, cricket)</td><td>F1 + 1</td><td>All 18</td></tr>
+      <tr><td>Chrome alerts when your team scores or a race starts</td><td>–</td><td>✓</td></tr>
+      <tr><td>Color schemes</td><td>4</td><td>12 + make your own</td></tr>
+      <tr><td>Streak freeze: miss a day, keep your streak (once a week)</td><td>–</td><td>✓</td></tr>
+      <tr><td>Stats</td><td>7 days</td><td>30 days</td></tr>
+    </table>
+    <p class="note">Payments by ExtensionPay and Stripe. Wait Cards never sees your card number. Cancel any time from "Manage my Pro".</p>
   </section>
 </main>
 <script src="srs.js"></script>
