@@ -83,10 +83,10 @@
     <div class="msg" id="sportMsg"></div>
     <div id="teamPickers"></div>
     <label><input type="checkbox" id="spoilerSafe"> Spoiler-safe: hide scores until I tap them</label>
-    <div class="row">Show up to <select id="maxGames"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select> games
-      · Which games <select id="gameFilter"><option value="all">Live, next and recent results</option><option value="noFinals">Live and next (no results)</option><option value="live">Only live games</option></select></div>
-    <div class="row">Team names <select id="fullNames"><option value="">Short (KC)</option><option value="1">Full (Kansas City Chiefs)</option></select>
-      · Scores go <select id="scoresBelow"><option value="">above the card</option><option value="1">below the card</option></select></div>
+    <div class="row">Show up to <select id="maxGames"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select> games.
+      Show <select id="gameFilter"><option value="all">live, upcoming and recent results</option><option value="noFinals">live and upcoming games</option><option value="live">only live games</option></select></div>
+    <div class="row">Team names <select id="fullNames"><option value="">Short (KC)</option><option value="1">Full (Kansas City Chiefs)</option></select></div>
+    <div class="row">Put scores <select id="scoresBelow"><option value="">above the card</option><option value="1">below the card</option></select></div>
     <p class="note" style="margin:12px 0 4px">Alerts (Pro): a Chrome notification for my teams when</p>
     <label><input type="checkbox" id="alertsOn"> Alerts on</label>
     <div class="row" id="alertKinds">
@@ -114,7 +114,7 @@
     <span class="note" id="snoozed"></span> <button id="unsnooze" hidden>Wake up now</button><br>
     <label><input type="checkbox" id="showCards"> Show flashcards <span class="note">(turn off for scores only)</span></label><br>
     <label><input type="checkbox" id="stay"> Keep the card open after the AI finishes</label>
-    <span id="hideAfterRow">· else close it after <select id="hideAfter"><option value="2">2</option><option value="4">4</option><option value="8">8</option><option value="15">15</option></select> seconds</span><br>
+    <span id="hideAfterRow">(otherwise it closes <select id="hideAfter"><option value="2">2</option><option value="4">4</option><option value="8">8</option><option value="15">15</option></select> seconds after)</span><br>
     <label><input type="checkbox" id="typeAnswer"> Type the answer before you see it (better for remembering)</label>
     <div class="row">Daily goal <input type="number" id="dailyGoal" min="0" max="500" style="width:70px"> cards <span class="note">(0 = no goal)</span></div>
     <div class="row">Corner <select id="corner">
@@ -159,9 +159,9 @@
       <tr><td>Decks</td><td>3</td><td>Unlimited</td></tr>
       <tr><td>AI card maker: paste notes or click "Make cards from this answer", get cards in seconds (with your own AI)</td><td>Copy-prompt only</td><td>✓ one click</td></tr>
       <tr><td>Sports leagues (18: F1, IndyCar, NBA, NFL, MLB, NHL, 8 soccer leagues, college, cricket)</td><td>F1 + 1</td><td>All 18</td></tr>
-      <tr><td>Chrome alerts when your team scores or a race starts</td><td>–</td><td>✓</td></tr>
+      <tr><td>Chrome alerts when your team scores or a race starts</td><td>No</td><td>✓</td></tr>
       <tr><td>Color schemes</td><td>4</td><td>12 + make your own</td></tr>
-      <tr><td>Streak freeze: miss a day, keep your streak (once a week)</td><td>–</td><td>✓</td></tr>
+      <tr><td>Streak freeze: miss a day, keep your streak (once a week)</td><td>No</td><td>✓</td></tr>
       <tr><td>Stats</td><td>7 days</td><td>30 days</td></tr>
     </table>
     <p class="note">Payments by ExtensionPay and Stripe. Wait Cards never sees your card number. Cancel any time from "Manage my Pro".</p>

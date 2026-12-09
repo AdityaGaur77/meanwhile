@@ -18,7 +18,7 @@ async function upsell(msgId, text) {
 const proAction = what => chrome.runtime.sendMessage({ type: 'pro', do: what });
 const oneLine = s => s.replace(/[\t\n\r]+/g, ' ');
 
-let state; // { decks, settings, pro } — a copy of storage, kept fresh by the listener below
+let state; // { decks, settings, pro }: a copy of storage, kept fresh by the listener below
 let editing = null; // deck id
 let pending = null; // { cards, name? } waiting in the preview
 let search = '', hardOnly = false;
@@ -85,7 +85,7 @@ function renderDecks() {
     return h('div', { className: 'deck' },
       h('input', { type: 'checkbox', checked: d.on !== false, title: 'Use this deck', onchange: e => editDecks(ds => { findDeck(ds, d.id).on = e.target.checked; }) }),
       h('span', { className: 'name' }, d.name, exam ? h('span', { className: 'tag', textContent: 'test soon' }) : null),
-      h('span', { className: 'n', textContent: `${d.cards.length} cards · ${SRS.dueCount(d.cards)} due${hard ? ` · ${hard} hard` : ''}` }),
+      h('span', { className: 'n', textContent: `${d.cards.length} cards, ${SRS.dueCount(d.cards)} due${hard ? `, ${hard} hard` : ''}` }),
       h('button', { textContent: editing === d.id ? 'Close' : 'Edit', onclick: () => { editing = editing === d.id ? null : d.id; renderDecks(); } }),
     );
   }));
@@ -153,7 +153,7 @@ function renderEditor() {
         const tr = withText(c, h('tr', {},
           h('td', { textContent: c.q, contentEditable: 'plaintext-only', onblur: editCell(c, 'q') }),
           h('td', { textContent: c.a, contentEditable: 'plaintext-only', onblur: editCell(c, 'a') }),
-          h('td', { textContent: (c.box + 1) + (Store.isHard(c) ? ' · hard' : '') }),
+          h('td', { textContent: (c.box + 1) + (Store.isHard(c) ? ', hard' : '') }),
           h('td', {}, h('button', { textContent: '×', title: 'Delete card', 'aria-label': 'Delete card',
             onclick: () => editDecks(ds => { const x = findDeck(ds, d.id); if (x) x.cards = x.cards.filter(y => y.id !== c.id); }).then(renderDecks) })),
         ));
@@ -199,7 +199,7 @@ function showPreview(cards, source, name) {
   if (name) $('target').value = '__new'; // a shared deck gets its own deck by default
   const boxes = cards.map(() => h('input', { type: 'checkbox', checked: true }));
   $('preview').replaceChildren(
-    ...cards.map((c, i) => h('label', {}, boxes[i], h('span', {}, h('b', { textContent: c.q }), ' ', h('span', { className: 'a', textContent: '— ' + c.a })))),
+    ...cards.map((c, i) => h('label', {}, boxes[i], h('span', {}, h('b', { textContent: c.q }), ' ', h('span', { className: 'a', textContent: '= ' + c.a })))),
     h('div', { className: 'row' }, h('button', { className: 'main', textContent: 'Save cards', onclick: async () => {
       const keep = pending.cards.filter((_, i) => boxes[i].checked).map(c => SRS.newCard(c.q, c.a));
       let target = $('target').value, deckName;
@@ -329,7 +329,7 @@ function renderKeyRow() {
   $('providerNote').textContent = {
     copy: 'No key needed. You paste a prompt into your own AI chat and paste the answer back.',
     builtin: 'Free, no key. Chrome downloads a small model the first time. Not every computer supports it.',
-    gemini: 'Get a free key at aistudio.google.com → Get API key.',
+    gemini: 'Get a free key at aistudio.google.com: click "Get API key".',
     ollama: 'Start Ollama with OLLAMA_ORIGINS=chrome-extension://* so the extension can reach it.',
   }[k] || 'Your key stays in this browser and is sent only to this provider.';
 }

@@ -129,7 +129,49 @@
   .final { text-align: left; }
   footer { border-top: 1px solid var(--rule); padding: 32px 0 48px; font-size: 15px; color: var(--soft); display: flex; gap: 24px; flex-wrap: wrap; }
 
+  /* sites strip */
+  .sites { display: flex; flex-wrap: wrap; gap: 10px 26px; padding: 26px 0 0; border-top: 1px solid var(--rule); color: var(--soft); font-size: 17px; }
+  .sites b { color: var(--ink); font-weight: 600; }
+
+  /* answer to cards demo */
+  .maker { background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+  .maker .ans { font-size: 15.5px; color: var(--soft); }
+  .maker .ans b { color: var(--ink); }
+  .maker .mk { margin-top: 16px; font: 600 14px var(--sans); padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: #f1f4fa; color: var(--ink); cursor: pointer; }
+  .made { display: grid; gap: 10px; margin-top: 18px; }
+  .mini { font-family: var(--hand); font-size: 17px; padding: 8px 14px 8px 26px; border-radius: 6px; border: 1px solid #e6e9f2;
+    background: linear-gradient(90deg, transparent 13px, rgba(217, 58, 50, .45) 13px 14px, transparent 14px), #fff; display: flex; justify-content: space-between; gap: 12px; }
+  .mini span:last-child { color: #24408f; text-align: right; }
+
+  /* people */
+  .people { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 44px; }
+  .people h3 { margin-bottom: 10px; }
+  .people p { color: var(--soft); font-size: 17px; }
+  .people .tag { font-family: var(--hand); font-size: 22px; color: var(--red); display: block; margin-bottom: 6px; }
+
+  /* study page keys */
+  .keys { display: grid; gap: 12px; }
+  .keys div { display: flex; align-items: center; gap: 16px; font-size: 17px; }
+  kbd { display: inline-grid; place-items: center; min-width: 46px; height: 42px; padding: 0 12px; background: var(--white); border: 1px solid var(--rule);
+    border-bottom-width: 4px; border-radius: 8px; font: 600 16px var(--sans); color: var(--ink); }
+  .code { margin-top: 22px; font: 14px ui-monospace, Consolas, monospace; background: var(--white); border: 1px dashed var(--rule); border-radius: 10px; padding: 12px 14px; color: var(--soft); overflow-wrap: anywhere; }
+  .split > div > p + p { margin-top: 14px; }
+
+  /* scroll reveal: only when JS runs and motion is fine */
+  .js [data-reveal] { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1); transition-delay: var(--d, 0s); }
+  .js [data-reveal].in { opacity: 1; transform: none; }
+  .js .board .g { opacity: 0; transform: translateX(-18px); transition: opacity .5s, transform .5s; transition-delay: calc(var(--i) * .18s + .2s); }
+  .js .board.in .g { opacity: 1; transform: none; }
+  .js .steps li::before { clip-path: inset(0 100% 0 0); transition: clip-path .6s ease; transition-delay: calc(var(--i) * .25s + .2s); }
+  .js .steps.in li::before { clip-path: inset(0 0 0 0); }
+  .js .th { opacity: 0; transform: translateY(14px) rotate(-1.5deg); transition: opacity .45s, transform .45s; transition-delay: calc(var(--i) * .05s); }
+  .js .themes.in .th { opacity: 1; transform: none; }
+  .js .mini { opacity: 0; transform: translateY(10px) scale(.98); transition: opacity .4s, transform .4s; transition-delay: calc(var(--i) * .15s); }
+  .js .made.in .mini { opacity: 1; transform: none; }
+  .progress { position: fixed; left: 0; top: 0; height: 3px; background: var(--red); width: 100%; transform-origin: 0 50%; transform: scaleX(0); z-index: 5; }
+
   @media (max-width: 860px) {
+    .people { grid-template-columns: 1fr; gap: 28px; }
     .hero, .split { grid-template-columns: 1fr; gap: 40px; }
     .hero { padding-top: 16px; }
     .top nav a:not(.btn) { display: none; }
@@ -141,11 +183,14 @@
   @media (max-width: 420px) { .themes { grid-template-columns: repeat(2, 1fr); } .bubble { width: calc(100% - 24px); right: 12px; bottom: 12px; } .chat { height: 500px; } }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
+    .progress { display: none; }
     .bubble { transition: none; } .thinking b i { animation: none; opacity: .6; }
   }
 </style>
 </head>
 <body>
+<script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('js');</script>
+<div class="progress" id="progress" aria-hidden="true"></div>
 <div class="wrap">
   <header class="top">
     <a class="brand" href="#"><img src="icon128.png" alt="">Wait Cards</a>
@@ -178,13 +223,15 @@
       </div>
     </div>
 
+    <div class="sites" data-reveal><b>Shows up on</b><span>ChatGPT</span><span>Claude</span><span>Gemini</span><span>Perplexity</span><span>Copilot</span><span>DeepSeek</span><span>Grok</span><span>Le Chat</span></div>
+
     <section class="block" id="how">
       <div class="split">
         <div>
-          <h2>Ten seconds of waiting, many times a day.</h2>
+          <h2 data-reveal>Ten seconds of waiting, many times a day.</h2>
           <p>You already sit and watch the AI type. Wait Cards turns that dead time into short review. It uses spaced repetition: a card you know comes back in days, a card you miss comes back in ten minutes.</p>
         </div>
-        <ol class="steps">
+        <ol class="steps" data-reveal>
           <li><h3>Add your cards</h3><p>Type them, import from Quizlet or Anki, paste a friend's share code, or pick a ready deck: world capitals, the periodic table, Spanish, SAT words, sports rules.</p></li>
           <li><h3>Ask your AI something</h3><p>Use ChatGPT, Claude or Gemini like you always do. Nothing changes in the chat.</p></li>
           <li><h3>Answer the card in the corner</h3><p>Flip it, then click Got it or Again. When the answer is done, the card goes away by itself.</p></li>
@@ -192,14 +239,28 @@
       </div>
     </section>
 
+    <section class="block" id="make">
+      <div class="split">
+        <div>
+          <h2 data-reveal>Turn an AI answer into cards.</h2>
+          <p>Under every AI answer you get a "Make cards from this answer" button. You can also right-click any text on the web. Pro makes the cards in one click with your own AI. On free, Wait Cards writes a prompt for you to paste into your own ChatGPT.</p>
+        </div>
+        <div class="maker" data-reveal>
+          <p class="ans"><b>The French Revolution</b> began in 1789. Money trouble and bread shortages set it off. The Bastille fell on July 14, and in 1792 France became a republic.</p>
+          <button class="mk" type="button" id="mk">Make cards from this answer</button>
+          <div class="made" id="made"></div>
+        </div>
+      </div>
+    </section>
+
     <section class="block" id="sports">
       <div class="split">
         <div>
-          <h2>Your teams' scores, in the same corner.</h2>
+          <h2 data-reveal>Your teams' scores, in the same corner.</h2>
           <p>Sports Corner shows live scores for the teams you follow while you wait. Turn on spoiler-safe mode and a score stays hidden until you tap it. Turn flashcards off and it is scores only.</p>
           <p class="leagues">18 leagues: F1, IndyCar, NBA, WNBA, NFL, MLB, NHL, college football and basketball, Premier League, La Liga, Bundesliga, Serie A, Ligue 1, Champions League, MLS, NWSL and cricket.</p>
         </div>
-        <div class="board" aria-label="Example scores">
+        <div class="board" aria-label="Example scores" data-reveal>
           <div class="g"><span class="lg">F1, race</span><span>1. Verstappen &nbsp;2. Norris &nbsp;3. Leclerc</span><span class="st">Final</span></div>
           <div class="g"><span class="lg">Premier League</span><span>ARS 2 @ LIV 2</span><span class="st live">LIVE 78'</span></div>
           <div class="g"><span class="lg">NFL</span><span>KC @ BUF</span><span class="st">Sun 4:25 PM</span></div>
@@ -207,15 +268,41 @@
       </div>
     </section>
 
+    <section class="block" id="who">
+      <h2 data-reveal>Who uses it</h2>
+      <div class="people">
+        <div data-reveal><span class="tag">test on Friday</span><h3>Students</h3><p>Give a deck a test date. In the last week, the cards you have not learned yet come up first, on top of your normal review.</p></div>
+        <div data-reveal style="--d:.12s"><span class="tag">hola, biblioteca</span><h3>Language learners</h3><p>Start with the Spanish deck or import your own. Type the answer before you flip, and the study page reads cards out loud.</p></div>
+        <div data-reveal style="--d:.24s"><span class="tag">78th minute, 2 to 2</span><h3>Sports fans</h3><p>Turn flashcards off and keep only the scores. Spoiler-safe mode hides a result until you tap it, for the game you are saving for later.</p></div>
+      </div>
+    </section>
+
+    <section class="block" id="study">
+      <div class="split">
+        <div>
+          <h2 data-reveal>No AI open? Use the study page.</h2>
+          <p>Press Alt+Shift+S and go through your due cards without waiting for anything. The toolbar icon shows how many cards are due, and a daily reminder can nudge you at the hour you pick.</p>
+          <p>Want to share a deck? Copy its share code and send it. Your friend pastes it in, and the deck is theirs. No server, no account.</p>
+          <p class="code" data-reveal>WC1:H4sIAAAAAAAACmXMsQrCMBRG4Ve5_HOWiqDtIjh0cHRxKBmS9GoC1xuJiSDiu4u42f075wXFgLGwhkhHfmRpNWWFQcAwTThFVprTTDUyLRh5viTdwaDbbHtY8xfs3b0mEaazE_myQ5MndWtDSz8Wp4HJc8hXJkeFb81LCr97v4K17w-O6MegrgAAAA</p>
+        </div>
+        <div class="keys" data-reveal>
+          <div><kbd>Space</kbd> Flip the card</div>
+          <div><kbd>1</kbd> Again: see it in 10 minutes</div>
+          <div><kbd>2</kbd> Got it: see it in a few days</div>
+          <div><kbd>R</kbd> Read it out loud</div>
+        </div>
+      </div>
+    </section>
+
     <section class="block" id="colors">
-      <h2>Pick the colors of your card.</h2>
+      <h2 data-reveal>Pick the colors of your card.</h2>
       <p class="note" style="margin-top:16px">Four color schemes are free. Pro adds eight more and lets you make your own.</p>
       <div class="themes" id="themes"></div>
     </section>
 
     <section class="block" id="pro">
-      <h2>Free does the job. Pro does more.</h2>
-      <table class="plans">
+      <h2 data-reveal>Free and Pro</h2>
+      <table class="plans" data-reveal>
         <tr><th></th><th>Free<small>$0</small></th><th>Pro<small id="price">$2.99 a month, or $19.99 a year</small></th></tr>
         <tr><td>Flashcards while the AI writes, study page, import, share codes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
         <tr><td>Decks</td><td>3</td><td class="yes">Unlimited</td></tr>
@@ -230,7 +317,7 @@
     </section>
 
     <section class="block faq" id="faq">
-      <h2>Questions</h2>
+      <h2 data-reveal>Questions</h2>
       <div style="margin-top:28px">
         <details><summary>Does it read my chats?</summary><p>No. It only checks whether the AI is still writing, so it knows when to show a card. Your chats are not read, saved or sent anywhere.</p></details>
         <details><summary>Do I need an account?</summary><p>No. Your cards and progress stay in your browser. You can download a backup any time.</p></details>
@@ -242,7 +329,7 @@
     </section>
 
     <section class="block final">
-      <h2>Your next AI answer could be a review.</h2>
+      <h2 data-reveal>Get it before your next question.</h2>
       <div class="ctas"><a class="btn install" href="https://github.com/AdityaGaur77/wait-cards#install-from-source">Install Wait Cards</a></div>
     </section>
   </main>
@@ -312,6 +399,34 @@ async function loop() {
   }
 }
 loop();
+
+// Answer to cards demo: plays once when it scrolls into view, or when the button is clicked.
+const MADE = [['When did the French Revolution begin?', '1789'], ['What set it off?', 'Money trouble and bread shortages'], ['When did the Bastille fall?', 'July 14, 1789'], ['When did France become a republic?', '1792']];
+function make() {
+  if ($('made').children.length) return;
+  $('made').innerHTML = MADE.map(([q, a], i) => `<div class="mini" style="--i:${i}"><span>${q}</span><span>${a}</span></div>`).join('');
+  $('mk').textContent = 'Made 4 cards';
+  requestAnimationFrame(() => requestAnimationFrame(() => $('made').classList.add('in')));
+}
+$('mk').onclick = make;
+
+// Scroll animations: each element animates once, the first time it comes into view.
+const moving = document.documentElement.classList.contains('js');
+document.querySelectorAll('.board .g, .steps li, .th').forEach(el => el.style.setProperty('--i', [...el.parentNode.children].indexOf(el)));
+if (moving && 'IntersectionObserver' in window) {
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in');
+    if (e.target.classList.contains('maker')) setTimeout(make, 500);
+    io.unobserve(e.target);
+  }), { threshold: 0.2, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('[data-reveal], .themes').forEach(el => io.observe(el));
+  const bar = $('progress');
+  addEventListener('scroll', () => { const h = document.documentElement; bar.style.transform = `scaleX(${h.scrollTop / (h.scrollHeight - innerHeight || 1)})`; }, { passive: true });
+} else {
+  document.querySelectorAll('[data-reveal], .themes').forEach(el => el.classList.add('in'));
+  make();
+}
 </script>
 </body>
 </html>

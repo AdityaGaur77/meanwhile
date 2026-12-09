@@ -3,7 +3,7 @@
 **Name:** Wait Cards: study while AI thinks
 
 **Short description (132 characters max):**
-A flashcard pops up while ChatGPT, Claude or Gemini is writing. Learn in the wait. Live scores for your teams too.
+A flashcard pops up while ChatGPT, Claude or Gemini writes its answer, so you study during the wait. Live sports scores too.
 
 **Category:** Education
 

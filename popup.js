@@ -18,6 +18,16 @@ Themes.paintPage();
   $('proBtn').onclick = () => { chrome.runtime.openOptionsPage(); window.close(); };
   $('paused').checked = settings.paused;
 
+  // Ask once for a store review, after 50 answered cards. Only in a copy installed from the store.
+  const answered = Object.values(stats.history || {}).reduce((n, d) => n + (d.n || 0), 0);
+  const { rateAsked } = await chrome.storage.local.get('rateAsked');
+  if (answered >= 50 && !rateAsked && 'update_url' in chrome.runtime.getManifest()) {
+    $('rate').hidden = false;
+    const done = () => chrome.storage.local.set({ rateAsked: true }).then(() => { $('rate').hidden = true; });
+    $('rateYes').onclick = e => { e.preventDefault(); chrome.tabs.create({ url: `https://chromewebstore.google.com/detail/${chrome.runtime.id}/reviews` }); done(); };
+    $('rateNo').onclick = e => { e.preventDefault(); done(); };
+  }
+
   const games = settings.showScores ? Scores.pickForTile(scores.games || [], settings, Date.now(), 5) : [];
   if (!games.length) $('games').innerHTML = '<div class="empty">No games right now. Pick teams in "Manage".</div>';
   for (const g of games) {
