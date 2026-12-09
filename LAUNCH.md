@@ -89,7 +89,7 @@ many sites and takes payments. If Google rejects it, the email says why. Send th
 
 ## Part 5: after it is approved (10 min)
 
-1. Copy the store link (it looks like `https://chromewebstore.google.com/detail/wait-cards/abc...`).
+1. Copy the store link (it looks like `https://chromewebstore.google.com/detail/meanwhile/abc...`).
 2. Open `docs/index.html`, find `const STORE_URL = '';` and put the link between the quotes.
    Every "Install" button on the website then says "Add to Chrome" and goes to the store.
 3. In ExtensionPay, add the store link to the extension's settings if it asks.
