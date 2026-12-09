@@ -98,6 +98,8 @@ When a trial ends or a subscription is cancelled, nothing is deleted. Extra deck
 extra leagues, Pro themes, alerts and the AI maker go back to free limits.
 
 ## Privacy
+Website: https://adityagaur77.github.io/wait-cards/ (files in `docs/`).
+
 See [PRIVACY.md](PRIVACY.md). Short version: nothing is collected. Scores come from ESPN's public feed.
 AI card making sends your chosen text only to the AI you pick, with your own key.
 

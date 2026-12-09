@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wait Cards: study while the AI thinks</title>
+<meta name="description" content="A free Chrome extension. While ChatGPT, Claude or Gemini writes its answer, one flashcard pops up in the corner. Answer it before the AI finishes. Live sports scores too.">
+<meta property="og:title" content="Wait Cards: study while the AI thinks">
+<meta property="og:description" content="One flashcard in the corner while ChatGPT, Claude or Gemini writes. Free Chrome extension.">
+<meta property="og:image" content="https://adityagaur77.github.io/wait-cards/og.png">
+<meta property="og:url" content="https://adityagaur77.github.io/wait-cards/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon128.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f2f5fb; --ink: #14204a; --soft: #4b5676; --rule: #c9d4ea; --line: #dfe5f1;
+    --red: #d93a32; --hi: #fff27a; --white: #fff;
+    --sans: "Familjen Grotesk", system-ui, sans-serif; --hand: "Kalam", "Segoe Print", cursive;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 18px/1.55 var(--sans); }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--red); outline-offset: 3px; border-radius: 4px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  h1, h2, h3 { line-height: 1.08; margin: 0; letter-spacing: -0.02em; }
+  h1 { font-size: clamp(44px, 7vw, 84px); font-weight: 700; max-width: 9ch; }
+  h2 { font-size: clamp(30px, 4vw, 44px); font-weight: 700; max-width: 18ch; }
+  h3 { font-size: 21px; font-weight: 600; letter-spacing: -0.01em; }
+  p { margin: 0; max-width: 60ch; }
+  .lede { font-size: 21px; color: var(--soft); margin-top: 22px; max-width: 34ch; }
+  .note { font-size: 15px; color: var(--soft); }
+
+  /* top bar */
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; text-decoration: none; }
+  .brand img { width: 30px; height: 30px; }
+  .top nav { display: flex; gap: 22px; font-size: 16px; }
+  .top nav a { text-decoration: none; color: var(--soft); } .top nav a:hover { color: var(--ink); }
+
+  .btn { display: inline-block; background: var(--ink); color: var(--white); text-decoration: none; font-weight: 600;
+    padding: 14px 24px; border-radius: 10px; font-size: 18px; border: 2px solid var(--ink); }
+  .btn:hover { background: #22336e; }
+  .btn.ghost { background: transparent; color: var(--ink); }
+  .btn.ghost:hover { background: var(--white); }
+  .ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 30px; }
+
+  /* hero */
+  .hero { display: grid; grid-template-columns: 1fr 1.08fr; gap: 56px; align-items: center; padding: 40px 0 96px; }
+  .hero .note { margin-top: 16px; max-width: 40ch; }
+
+  /* the fake AI chat with the live card */
+  .chat { position: relative; background: var(--white); border-radius: 16px; border: 1px solid var(--line);
+    box-shadow: 0 30px 60px -30px rgba(20, 32, 74, .35); height: 470px; overflow: hidden; }
+  .chat-bar { display: flex; gap: 6px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .chat-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+  .chat-bar span { margin-left: 8px; font-size: 13px; color: var(--soft); }
+  .msgs { padding: 20px 22px; font-size: 15.5px; }
+  .you { margin-left: auto; width: fit-content; max-width: 80%; background: #eef1f8; padding: 9px 14px; border-radius: 14px 14px 4px 14px; }
+  .ai { margin-top: 18px; color: var(--ink); max-width: 46ch; min-height: 3em; }
+  .thinking { color: var(--soft); display: inline-flex; align-items: center; gap: 8px; }
+  .thinking b { display: inline-flex; gap: 4px; }
+  .thinking b i { width: 6px; height: 6px; border-radius: 50%; background: var(--soft); animation: blink 1.2s infinite; }
+  .thinking b i:nth-child(2) { animation-delay: .2s; } .thinking b i:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+  .ai p + p { margin-top: 8px; }
+
+  /* the index card bubble */
+  .bubble { position: absolute; right: 18px; bottom: 18px; width: 290px; background: var(--white); border-radius: 12px;
+    border: 1px solid var(--line); box-shadow: 0 14px 34px -12px rgba(20, 32, 74, .4); font-size: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .3s, transform .3s; pointer-events: none; }
+  .bubble.on { opacity: 1; transform: none; pointer-events: auto; }
+  .b-top { display: flex; justify-content: space-between; padding: 8px 12px 0; font-size: 12.5px; color: var(--soft); }
+  .score { margin: 6px 12px 0; padding: 6px 9px; background: #f1f4fa; border-radius: 8px; font-size: 12.5px; display: flex; justify-content: space-between; }
+  .score .live { color: var(--red); font-weight: 600; }
+  .card { margin: 8px 12px; padding: 6px 14px 10px 24px; min-height: 96px; border-radius: 6px; cursor: pointer;
+    font-family: var(--hand); font-size: 18px; line-height: 26px; border: 1px solid #e6e9f2;
+    background: linear-gradient(90deg, transparent 12px, rgba(217, 58, 50, .45) 12px 13px, transparent 13px),
+                repeating-linear-gradient(#fff 0 25px, #dbe4f6 25px 26px); }
+  .card .q { font-weight: 700; } .card .a { color: #24408f; }
+  .card .hint { font-family: var(--sans); font-size: 12px; color: var(--soft); }
+  .grade { display: flex; gap: 8px; padding: 0 12px 12px; }
+  .grade button { flex: 1; font: 600 14px var(--sans); padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--white); color: var(--ink); cursor: pointer; }
+  .grade .got { background: var(--ink); color: var(--white); border-color: var(--ink); }
+
+  /* sections */
+  section.block { padding: 96px 0; border-top: 1px solid var(--rule); }
+  .split { display: grid; grid-template-columns: 1fr 1.3fr; gap: 56px; align-items: start; }
+  .split > div > p { margin-top: 16px; color: var(--soft); }
+
+  .steps { list-style: none; margin: 0; padding: 0; counter-reset: s; display: grid; gap: 28px; }
+  .steps li { counter-increment: s; display: grid; grid-template-columns: 54px 1fr; gap: 4px 16px; }
+  .steps li::before { content: counter(s); grid-row: span 2; font: 700 40px/1 var(--hand); color: var(--red); }
+  .steps p { color: var(--soft); }
+
+  /* scoreboard strip */
+  .board { background: var(--ink); color: var(--white); border-radius: 14px; padding: 8px 0; }
+  .board .g { display: grid; grid-template-columns: 130px 1fr auto; gap: 12px; padding: 12px 20px; font-size: 16px; align-items: baseline; }
+  .board .g + .g { border-top: 1px solid rgba(255, 255, 255, .12); }
+  .board .lg { color: #a9b5d9; font-size: 14px; }
+  .board .st { color: #a9b5d9; font-size: 14px; text-align: right; }
+  .board .st.live { color: #ff8a80; font-weight: 600; }
+  .leagues { margin-top: 20px; font-size: 15px; color: var(--soft); }
+
+  /* themes */
+  .themes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin-top: 36px; }
+  .th { border-radius: 10px; padding: 10px; font-size: 13px; border: 1px solid rgba(20, 32, 74, .12); }
+  .th .c { border-radius: 6px; padding: 8px; margin: 8px 0; font-weight: 600; }
+  .th .bt { display: inline-block; border-radius: 5px; padding: 2px 8px; font-size: 12px; font-weight: 600; }
+  .th .nm { display: flex; justify-content: space-between; font-weight: 600; }
+  .th .nm span { font-weight: 400; opacity: .75; }
+
+  /* plans */
+  table.plans { width: 100%; border-collapse: collapse; margin-top: 36px; font-size: 16.5px; background: var(--white); border-radius: 14px; overflow: hidden; }
+  .plans th, .plans td { text-align: left; padding: 14px 18px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .plans th { font-size: 22px; }
+  .plans th small { display: block; font-size: 15px; font-weight: 400; color: var(--soft); margin-top: 4px; }
+  .plans td:nth-child(n+2), .plans th:nth-child(n+2) { width: 24%; }
+  .plans tr:last-child td { border-bottom: 0; }
+  .yes { font-weight: 600; } .no { color: #9aa3bd; }
+
+  .faq details { border-bottom: 1px solid var(--rule); padding: 18px 0; }
+  .faq summary { cursor: pointer; font-weight: 600; font-size: 19px; }
+  .faq details p { margin-top: 10px; color: var(--soft); }
+
+  .final { text-align: left; }
+  footer { border-top: 1px solid var(--rule); padding: 32px 0 48px; font-size: 15px; color: var(--soft); display: flex; gap: 24px; flex-wrap: wrap; }
+
+  @media (max-width: 860px) {
+    .hero, .split { grid-template-columns: 1fr; gap: 40px; }
+    .hero { padding-top: 16px; }
+    .top nav a:not(.btn) { display: none; }
+    section.block { padding: 64px 0; }
+    .board .g { grid-template-columns: 1fr auto; } .board .lg { grid-column: 1 / -1; }
+    .plans th, .plans td { padding: 12px 10px; font-size: 15px; }
+    .themes { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 420px) { .themes { grid-template-columns: repeat(2, 1fr); } .bubble { width: calc(100% - 24px); right: 12px; bottom: 12px; } .chat { height: 500px; } }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .bubble { transition: none; } .thinking b i { animation: none; opacity: .6; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#"><img src="icon128.png" alt="">Wait Cards</a>
+    <nav><a href="#how">How it works</a><a href="#sports">Sports</a><a href="#pro">Free and Pro</a><a href="#faq">Questions</a></nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div>
+        <h1>Study while the AI thinks.</h1>
+        <p class="lede">Every ChatGPT answer makes you wait. Wait Cards puts one flashcard in the corner during that wait, so you can answer it before the AI finishes.</p>
+        <div class="ctas"><a class="btn install" href="https://github.com/AdityaGaur77/wait-cards#install-from-source">Install Wait Cards</a><a class="btn ghost" href="#how">See how it works</a></div>
+        <p class="note">Free Chrome extension. Works on ChatGPT, Claude, Gemini, Perplexity, Copilot, DeepSeek, Grok and Le Chat.</p>
+      </div>
+
+      <div class="chat" aria-label="Demo: a flashcard shows while an AI chat is writing its answer">
+        <div class="chat-bar"><i></i><i></i><i></i><span>Your AI chat</span></div>
+        <div class="msgs">
+          <div class="you" id="ask"></div>
+          <div class="ai" id="reply" aria-live="polite"></div>
+        </div>
+        <div class="bubble" id="bubble" role="dialog" aria-label="Wait Card">
+          <div class="b-top"><span>Wait Cards</span><span id="goal">3/20 today</span></div>
+          <div class="score"><span>NBA &nbsp;LAL 98 @ BOS 101</span><span class="live">LIVE Q4</span></div>
+          <div class="card" id="card" tabindex="0" role="button" aria-label="Flip the card">
+            <div class="q" id="q"></div><div class="a" id="a" hidden></div><div class="hint" id="hint">Click to flip</div>
+          </div>
+          <div class="grade" id="grade" hidden><button id="again" type="button">Again</button><button class="got" id="got" type="button">Got it</button></div>
+        </div>
+      </div>
+    </div>
+
+    <section class="block" id="how">
+      <div class="split">
+        <div>
+          <h2>Ten seconds of waiting, many times a day.</h2>
+          <p>You already sit and watch the AI type. Wait Cards turns that dead time into short review. It uses spaced repetition: a card you know comes back in days, a card you miss comes back in ten minutes.</p>
+        </div>
+        <ol class="steps">
+          <li><h3>Add your cards</h3><p>Type them, import from Quizlet or Anki, paste a friend's share code, or pick a ready deck: world capitals, the periodic table, Spanish, SAT words, sports rules.</p></li>
+          <li><h3>Ask your AI something</h3><p>Use ChatGPT, Claude or Gemini like you always do. Nothing changes in the chat.</p></li>
+          <li><h3>Answer the card in the corner</h3><p>Flip it, then click Got it or Again. When the answer is done, the card goes away by itself.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="block" id="sports">
+      <div class="split">
+        <div>
+          <h2>Your teams' scores, in the same corner.</h2>
+          <p>Sports Corner shows live scores for the teams you follow while you wait. Turn on spoiler-safe mode and a score stays hidden until you tap it. Turn flashcards off and it is scores only.</p>
+          <p class="leagues">18 leagues: F1, IndyCar, NBA, WNBA, NFL, MLB, NHL, college football and basketball, Premier League, La Liga, Bundesliga, Serie A, Ligue 1, Champions League, MLS, NWSL and cricket.</p>
+        </div>
+        <div class="board" aria-label="Example scores">
+          <div class="g"><span class="lg">F1, race</span><span>1. Verstappen &nbsp;2. Norris &nbsp;3. Leclerc</span><span class="st">Final</span></div>
+          <div class="g"><span class="lg">Premier League</span><span>ARS 2 @ LIV 2</span><span class="st live">LIVE 78'</span></div>
+          <div class="g"><span class="lg">NFL</span><span>KC @ BUF</span><span class="st">Sun 4:25 PM</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="colors">
+      <h2>Pick the colors of your card.</h2>
+      <p class="note" style="margin-top:16px">Four color schemes are free. Pro adds eight more and lets you make your own.</p>
+      <div class="themes" id="themes"></div>
+    </section>
+
+    <section class="block" id="pro">
+      <h2>Free does the job. Pro does more.</h2>
+      <table class="plans">
+        <tr><th></th><th>Free<small>$0</small></th><th>Pro<small id="price">$2.99 a month, or $19.99 a year</small></th></tr>
+        <tr><td>Flashcards while the AI writes, study page, import, share codes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+        <tr><td>Decks</td><td>3</td><td class="yes">Unlimited</td></tr>
+        <tr><td>Make cards from an AI answer in one click, with your own AI</td><td class="no">Copy-prompt only</td><td class="yes">Yes</td></tr>
+        <tr><td>Sports leagues</td><td>F1 and 1 more</td><td class="yes">All 18</td></tr>
+        <tr><td>Alerts when your team scores or a race starts</td><td class="no">No</td><td class="yes">Yes</td></tr>
+        <tr><td>Color schemes</td><td>4</td><td class="yes">12, plus your own</td></tr>
+        <tr><td>Streak freeze: miss one day a week and keep your streak</td><td class="no">No</td><td class="yes">Yes</td></tr>
+        <tr><td>Stats</td><td>7 days</td><td class="yes">30 days</td></tr>
+      </table>
+      <p class="note" style="margin-top:16px">Try every Pro feature free for 7 days. The trial needs only an email. Payments go through Stripe, and you can cancel any time.</p>
+    </section>
+
+    <section class="block faq" id="faq">
+      <h2>Questions</h2>
+      <div style="margin-top:28px">
+        <details><summary>Does it read my chats?</summary><p>No. It only checks whether the AI is still writing, so it knows when to show a card. Your chats are not read, saved or sent anywhere.</p></details>
+        <details><summary>Do I need an account?</summary><p>No. Your cards and progress stay in your browser. You can download a backup any time.</p></details>
+        <details><summary>Does it slow down ChatGPT?</summary><p>No. It checks the page at most once per screen refresh and does nothing else while you type.</p></details>
+        <details><summary>Can I use my Quizlet or Anki cards?</summary><p>Yes. Export them as text and paste them in. Wait Cards also reads CSV, "Q: / A:" lists and fill-in-the-blank cards like "The {{mitochondria}} makes ATP".</p></details>
+        <details><summary>How does the AI card maker work?</summary><p>Free: Wait Cards writes a prompt, you paste it into your own ChatGPT, Claude or Gemini, and paste the answer back. Pro: one click, using Chrome's built-in AI, Ollama on your computer, or your own Gemini, OpenAI or Anthropic key.</p></details>
+        <details><summary>A site stopped showing cards. What now?</summary><p>AI sites change their pages often. Open an issue on GitHub and it gets fixed in the next update.</p></details>
+      </div>
+    </section>
+
+    <section class="block final">
+      <h2>Your next AI answer could be a review.</h2>
+      <div class="ctas"><a class="btn install" href="https://github.com/AdityaGaur77/wait-cards#install-from-source">Install Wait Cards</a></div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Wait Cards</span>
+    <a href="privacy.html">Privacy</a>
+    <a href="https://github.com/AdityaGaur77/wait-cards">Source code on GitHub</a>
+    <a href="https://github.com/AdityaGaur77/wait-cards/issues">Report a problem</a>
+  </footer>
+</div>
+
+<script>
+// When the Chrome Web Store page is live, put its link here: every install button switches to it.
+const STORE_URL = '';
+if (STORE_URL) for (const a of document.querySelectorAll('.install')) { a.href = STORE_URL; a.textContent = 'Add to Chrome, it is free'; }
+
+// Color schemes, copied from the extension's themes.js.
+const THEMES = [["Light",0,"#ffffff","#1d1f23","#f8f8fa","#1d1f23","#ffffff"],["Dark",0,"#202226","#eceef1","#2a2d33","#eceef1","#1d1f23"],["Pitch",0,"#14532d","#f0fdf4","#1b6337","#f0fdf4","#14532d"],["Highlighter",0,"#fff59a","#26231a","#fffbd1","#26231a","#fff59a"],["Chalkboard",1,"#2b3530","#f1efe6","#35413a","#f1efe6","#2b3530","\"Comic Sans MS\", cursive"],["Court",1,"#fff7ed","#3b2412","#fdeedd","#b93a0a","#ffffff"],["Night game",1,"#0f1a33","#e7ecf7","#17264a","#7aa2ff","#0f1a33"],["Fastest lap",1,"#0b0b0f","#f4f4f6","#17171d","#b57bff","#0b0b0f"],["Ice rink",1,"#eef6fb","#0f2a3d","#f7fbfe","#b4152b","#ffffff"],["Blueprint",1,"#1d4e89","#f0f6ff","#235a9a","#f0f6ff","#1d4e89","ui-monospace, monospace"],["Terminal",1,"#050805","#6bff8f","#0b140d","#6bff8f","#050805","ui-monospace, monospace"],["Red pen",1,"#ffffff","#1f2937","#fffafa","#c81e1e","#ffffff","Georgia, serif"]];
+document.getElementById('themes').innerHTML = THEMES.map(([name, pro, bg, ink, card, btn, btnInk, font]) =>
+  `<div class="th" style="background:${bg};color:${ink};${font ? `font-family:${font}` : ''}">
+     <div class="nm">${name}<span>${pro ? 'Pro' : 'Free'}</span></div>
+     <div class="c" style="background:${card}">Capital of Peru?</div>
+     <span class="bt" style="background:${btn};color:${btnInk}">Got it</span>
+   </div>`).join('');
+
+// The live demo: a question goes to the "AI", a card shows while it thinks, it hides after the answer.
+const $ = id => document.getElementById(id);
+const CARDS = [['Capital of Australia?', 'Canberra'], ['How many points is a touchdown?', '6'], ['What does "ubiquitous" mean?', 'Found everywhere'],
+  ['Powerhouse of the cell?', 'Mitochondria'], ['¿Cómo se dice "library" en español?', 'La biblioteca'], ['Symbol for gold?', 'Au']];
+const CHATS = [
+  ['Explain how vaccines train the immune system', ['A vaccine shows your immune system a harmless piece of a germ, like a wanted poster.', 'Your body makes antibodies and memory cells, so if the real germ shows up later, it reacts fast.']],
+  ['Give me 3 ideas for my history essay on the printing press', ['1. How cheap books changed who could read.', '2. The press and the spread of the Reformation.', '3. Early news sheets as the first social media.']],
+  ['Why is the sky blue?', ['Sunlight has every color in it. Air scatters short blue waves much more than red ones, so blue light reaches your eyes from every part of the sky.']],
+];
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let ci = 0, ki = 0, done = 3, busy = false, timer;
+const wait = ms => new Promise(r => { timer = setTimeout(r, ms); });
+
+function showCard() {
+  const [q, a] = CARDS[ki % CARDS.length];
+  $('q').textContent = q; $('a').textContent = a;
+  $('a').hidden = true; $('hint').hidden = false; $('grade').hidden = true;
+}
+function flip() { if (!$('a').hidden) return; $('a').hidden = false; $('hint').hidden = true; $('grade').hidden = false; }
+function grade(got) { busy = true; if (got) $('goal').textContent = `${++done}/20 today`; ki++; showCard(); }
+$('card').onclick = flip;
+$('card').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } };
+$('got').onclick = () => grade(true);
+$('again').onclick = () => grade(false);
+$('bubble').onmouseenter = () => { busy = true; };
+
+async function loop() {
+  for (;;) {
+    const [ask, answer] = CHATS[ci++ % CHATS.length];
+    $('ask').textContent = ask;
+    $('reply').innerHTML = '<span class="thinking">Thinking <b><i></i><i></i><i></i></b></span>';
+    busy = false; showCard();
+    await wait(900); $('bubble').classList.add('on');
+    await wait(2400); if (!busy && $('a').hidden) flip(); // show the flip for visitors who only watch
+    await wait(4200);
+    $('reply').innerHTML = '';
+    for (const line of answer) { const p = document.createElement('p'); p.textContent = line; $('reply').append(p); if (!still) await wait(500); }
+    await wait(busy ? 9000 : 2500);
+    $('bubble').classList.remove('on'); ki++;
+    await wait(1600);
+  }
+}
+loop();
+</script>
+</body>
+</html>
