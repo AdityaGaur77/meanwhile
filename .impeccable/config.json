@@ -1,0 +1,36 @@
+{
+  "hook": {
+    "enabled": true,
+    "limits": {
+      "maxFindings": 5,
+      "maxChars": 8000
+    }
+  },
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "pulsing-dot",
+        "value": "*",
+        "files": [
+          "docs/*.html"
+        ],
+        "createdAt": "2026-12-09T05:00:43.814Z",
+        "reason": "Claude: the dots copy an AI chat's real thinking indicator inside the live demo and show only while the fake AI is thinking"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "consolas",
+        "createdAt": "2026-12-09T05:03:22.391Z",
+        "reason": "Claude: monospace stack only for the deck share code, which is real code-like data the visitor copies"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "rgba(60, 0, 0, .35)",
+        "createdAt": "2026-12-09T05:09:47.344Z",
+        "reason": "Claude: shadow tint of the documented Red Shadow rule (DESIGN.md shadows), not a surface color"
+      }
+    ]
+  }
+}
